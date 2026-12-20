@@ -1,0 +1,18 @@
+Sound effects and music used in this site — all free to use.
+
+Keyboard keystrokes (key*.mp3, keyEnter.mp3)
+  "Keyboard Soundpack #1" by Unicae Games — https://opengameart.org/content/keyboard-soundpack-1-typing-and-single-keystrokes
+  License: CC0 ("Free to use however you like")
+
+Paper, book, door, metal and pin sounds (folder*, pageFlip, paper, rack*, drawer*, note*)
+  "50 RPG sound effects" by Kenney (www.kenney.nl) — https://opengameart.org/content/50-rpg-sound-effects
+  License: CC0
+
+UI clicks and switches (click, open, module)
+  "51 UI sound effects" by Kenney (www.kenney.nl) — https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks
+  License: CC0
+
+Background music (../music/calm-piano.mp3)
+  "Calm Piano 1 (Vaporware)" — https://opengameart.org/content/calm-piano-1-vaporware
+  License: CC0
+
