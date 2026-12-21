@@ -3,8 +3,8 @@ import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 
 /** Resolve a next/font CSS variable (e.g. --font-space-grotesk) to its real family name. */
-export function fontVar(name: "display" | "body" | "mono") {
-  const v = { display: "--font-space-grotesk", body: "--font-inter", mono: "--font-jetbrains" }[name];
+export function fontVar(name: "display" | "body" | "mono" | "neon") {
+  const v = { display: "--font-space-grotesk", body: "--font-inter", mono: "--font-jetbrains", neon: "--font-neon" }[name];
   if (typeof document === "undefined") return "sans-serif";
   const fam = getComputedStyle(document.documentElement).getPropertyValue(v).trim();
   return fam || (name === "mono" ? "monospace" : "sans-serif");
@@ -16,7 +16,7 @@ export type Draw = (g: CanvasRenderingContext2D, w: number, h: number) => void;
  * A CanvasTexture drawn by `draw`. Redrawn once web fonts are ready, and
  * whenever `deps` change. Call `redraw()` on the returned texture for animation.
  */
-export function useCanvasTexture(w: number, h: number, draw: Draw, deps: unknown[] = [], repeat?: [number, number]) {
+export function useCanvasTexture(w: number, h: number, draw: Draw, deps: unknown[] = [], repeat?: [number, number], crisp = false) {
   const tex = useMemo(() => {
     const c = document.createElement("canvas");
     c.width = w;
@@ -24,6 +24,11 @@ export function useCanvasTexture(w: number, h: number, draw: Draw, deps: unknown
     const t = new THREE.CanvasTexture(c) as THREE.CanvasTexture & { redraw: (d?: Draw) => void };
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = 8;
+    if (crisp) {
+      // fine text: skip mipmaps so it stays sharp when small rather than averaging into the background
+      t.generateMipmaps = false;
+      t.minFilter = THREE.LinearFilter;
+    }
     if (repeat) {
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
       t.repeat.set(repeat[0], repeat[1]);

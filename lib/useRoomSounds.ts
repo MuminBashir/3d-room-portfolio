@@ -38,8 +38,11 @@ export function useRoomSounds() {
       // business card
       if (s.cardPicked !== p.cardPicked && (s.panel === "contact" || p.panel === "contact")) sfx(s.cardPicked ? "notePick" : "notePlace");
       if (p.panel === "contact" && s.panel !== "contact" && s.cardPicked) useStore.getState().set({ cardPicked: false });
+      // anime shelf
+      if (s.figure !== p.figure && s.panel === "figures") sfx(s.figure ? "module" : "click");
+      if (p.panel === "figures" && s.panel !== "figures" && s.figure) useStore.getState().set({ figure: null });
       // lamps
-      if (s.deskLamp !== p.deskLamp || s.floorLamp !== p.floorLamp) sfx("switch");
+      if (s.deskLamp !== p.deskLamp || s.floorLamp !== p.floorLamp || s.bedLamp !== p.bedLamp) sfx("switch");
       // portrait flip
       if (s.aboutFlipped !== p.aboutFlipped && s.panel === "about") sfx("paper");
       if (p.panel === "about" && s.panel !== "about" && s.aboutFlipped) useStore.getState().set({ aboutFlipped: false });

@@ -101,16 +101,16 @@ export default function SkyAndLight({ shadows }: { shadows: boolean }) {
 
     // lighting follows the sun (or a soft moonlight at night)
     if (ambient.current) {
-      ambient.current.intensity = 0.62 + day * 0.55;
+      ambient.current.intensity = 0.16 + day * 0.85; // dim at night so the mood lights carry the room
       ambient.current.color.set("#a9bfd0").lerp(warm, day);
     }
-    if (hemi.current) hemi.current.intensity = 0.6 + day * 0.5;
+    if (hemi.current) hemi.current.intensity = 0.22 + day * 0.75;
     if (key.current) {
       // a fixed east → west path over the room (independent of the camera, so shadows stay put)
       const p = day > 0.02 ? THREE.MathUtils.clamp(sp, 0, 1) : THREE.MathUtils.clamp(mp, 0, 1);
       const ang = Math.PI * p;
       key.current.position.set(-Math.cos(ang) * 10, 4 + Math.sin(ang) * 8, 7);
-      key.current.intensity = 0.7 + day * 1.5;
+      key.current.intensity = 0.3 + day * 1.9;
       key.current.color.set(day > 0.02 ? "#fff1dc" : "#9fb8e6");
     }
     gl.toneMappingExposure = 1.25 + day * 0.2;

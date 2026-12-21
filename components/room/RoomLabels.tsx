@@ -1,5 +1,5 @@
 "use client";
-import { roomObjects } from "@/lib/content";
+import { decorObjects, roomObjects } from "@/lib/content";
 import { labelEls } from "@/lib/labels";
 import { useStore } from "@/lib/store";
 import { blip, openPanel } from "@/lib/actions";
@@ -15,7 +15,7 @@ export default function RoomLabels() {
 
   return (
     <div className="pointer-events-none fixed inset-0 z-10 overflow-hidden" aria-hidden>
-      {roomObjects.map((o) => (
+      {[...roomObjects, ...decorObjects].map((o) => (
         <button
           key={o.id}
           tabIndex={-1}

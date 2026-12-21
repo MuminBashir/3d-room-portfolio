@@ -7,21 +7,26 @@ import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { useStore } from "@/lib/store";
 import { skillGroups, type PanelId } from "@/lib/content";
 import { RACK, displayPos, unitY } from "./SkillsRack";
+import { CONTENT_SHIFT } from "./RoomShell";
+import { shelfView } from "./AnimeShelf";
 import { damp, useAnim } from "../scenes/common";
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
-const HOME = { target: V(-0.3, 1.25, -0.9), dir: V(0.66, 0.42, 0.63).normalize(), dist: 16 };
+const HOME = { target: V(0, 1.05, 0), dir: V(0.66, 0.5, 0.63).normalize(), dist: 13 };
+/** Close-up targets below are in furniture space (see CONTENT_SHIFT); shifted into the room here. */
+const SHIFT = new THREE.Vector3(...CONTENT_SHIFT);
 
 /** Where the camera looks for each object, from which direction, and how far away. */
 const FOCUS: Record<PanelId, { target: THREE.Vector3; dir: THREE.Vector3; dist: number; centred?: boolean }> = {
   terminal: { target: V(-1.25, 1.2, -3.4), dir: V(0, 0.36, 1), dist: 2.05, centred: true },
-  contact: { target: V(-1.9, 0.9, -3.08), dir: V(0.3, 0.75, 1), dist: 1.2, centred: true },
-  projects: { target: V(0.85, 0.5, -0.4), dir: V(0.15, 1.3, 1), dist: 2.5, centred: true },
-  experience: { target: V(1.75, 2.17, -3.94), dir: V(0, 0.04, 1), dist: 2.65, centred: true },
-  skills: { target: V(2.95, 1.05, -2.8), dir: V(-0.42, 0.12, 1), dist: 3.9, centred: true },
+  contact: { target: V(-2.207, 0.892, -3.14), dir: V(0.33, 0.3, 0.9), dist: 0.44, centred: true },
+  projects: { target: V(0.85, 0.6, -0.4), dir: V(0.15, 1.3, 1), dist: 2.95, centred: true },
+  experience: { target: V(0.85, 2.02, -3.94), dir: V(0, 0.04, 1), dist: 2.65, centred: true },
+  skills: { target: V(2.0, 1.05, -2.8), dir: V(-0.42, 0.12, 1), dist: 3.9, centred: true },
   education: { target: V(-3.35, 2.15, -0.35), dir: V(1, 0.08, 0.12), dist: 3.1, centred: true },
   about: { target: V(-3.46, 2.02, -2.6), dir: V(1, 0.03, 0.06), dist: 2.0, centred: true },
+  figures: shelfView(null),
 };
 
 const UP = V(0, 1, 0);
@@ -40,9 +45,9 @@ function openDrawerView(unit: string) {
 }
 
 /** Looking down at an open project folder held above the coffee table. */
-const OPEN_FOLDER = { target: V(0.85, 0.77, -0.36), dir: V(0, 3, 0.75), dist: 1.85, centred: true };
+const OPEN_FOLDER = { target: V(0.85, 0.92, -0.37), dir: V(0, 3, 0.75), dist: 2.2, centred: true };
 
-const LIMITS = { minDistance: 6, maxDistance: 20, minPolarAngle: 0.7, maxPolarAngle: 1.38, minAzimuthAngle: 0.08, maxAzimuthAngle: 1.5 };
+const LIMITS = { minDistance: 5, maxDistance: 18, minPolarAngle: 0.7, maxPolarAngle: 1.38, minAzimuthAngle: 0.08, maxAzimuthAngle: 1.5 };
 const RELAXED = { minDistance: 0, maxDistance: Infinity, minPolarAngle: 0, maxPolarAngle: Math.PI, minAzimuthAngle: -Infinity, maxAzimuthAngle: Infinity };
 
 export default function CameraRig() {
@@ -111,10 +116,12 @@ export default function CameraRig() {
           ? OPEN_FOLDER
           : s.panel === "skills" && s.rackUnit
             ? openDrawerView(s.rackUnit)
-            : FOCUS[s.panel];
+            : s.panel === "figures"
+              ? shelfView(s.figure)
+              : FOCUS[s.panel];
       const dir = f.dir.clone().normalize();
       const dist = f.dist * fit();
-      const t = f.target.clone();
+      const t = f.target.clone().add(SHIFT);
       if (!f.centred) {
         if (s.isMobile) {
           // bottom sheet covers the lower half: look below the object so it sits up top

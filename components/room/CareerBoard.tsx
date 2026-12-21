@@ -11,7 +11,7 @@ import Interactive from "./Interactive";
 import { fontVar, useCanvasTexture, wrapText } from "./textures";
 
 /** Board centre in the room; notes are positioned in the board's local space (metres). */
-export const BOARD = { pos: [1.75, 2.2, -4 + 0.04] as [number, number, number], w: 2.14, h: 1.3, surface: 0.028 };
+export const BOARD = { pos: [0.85, 2.05, -4 + 0.04] as [number, number, number], w: 2.14, h: 1.3, surface: 0.028 };
 const NOTE = { w: 0.5, h: 0.56 };
 const PIN_DY = NOTE.h / 2 - 0.02; // pin sits at the top edge of the note
 const NOTE_COLORS = [C.blue, C.amber, C.signal];
@@ -57,7 +57,7 @@ export default function CareerBoard() {
     <Interactive id="experience" position={BOARD.pos} labelAt={[0, 0.95, 0.1]} lift={0.02}>
       <group ref={board}>
         <RoundedBox args={[BOARD.w + 0.1, BOARD.h + 0.1, 0.05]} radius={0.015} castShadow>
-          <meshStandardMaterial color="#2a2f33" metalness={0.4} roughness={0.5} />
+          <meshStandardMaterial color="#8f5f3c" roughness={0.6} />
           {hovered && <Edges color={C.signal} />}
         </RoundedBox>
         <mesh position={[0, 0, 0.026]} onClick={onCork}>

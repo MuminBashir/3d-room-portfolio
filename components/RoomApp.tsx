@@ -2,7 +2,7 @@
 import dynamic from "next/dynamic";
 import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Briefcase, FolderOpen, GraduationCap, Mail, Mouse, Server, Sparkles, Terminal as TermIcon, X } from "lucide-react";
+import { Briefcase, FolderOpen, GraduationCap, Mail, Mouse, Server, Sparkles, Swords, Terminal as TermIcon, X } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { profile, roomObjects, type PanelId } from "@/lib/content";
 import { openPanel } from "@/lib/actions";
@@ -11,6 +11,7 @@ import TopBar from "./navigation/TopBar";
 import CommandPalette from "./navigation/CommandPalette";
 import ShortcutsDialog from "./navigation/ShortcutsDialog";
 import TerminalInput from "./room/TerminalInput";
+import FiguresHUD from "./room/FiguresHUD";
 import RoomLabels from "./room/RoomLabels";
 import ProjectsHUD from "./room/ProjectsHUD";
 import SkillsHUD from "./room/SkillsHUD";
@@ -19,6 +20,7 @@ import AboutHUD from "./room/AboutHUD";
 import ContactHUD from "./room/ContactHUD";
 import EducationHUD from "./room/EducationHUD";
 import { useRoomSounds } from "@/lib/useRoomSounds";
+import { useAutoLamps } from "@/lib/useAutoLamps";
 import { useTimeTheme } from "@/lib/time";
 import Toast from "./ui/Toast";
 
@@ -32,11 +34,13 @@ const ICONS: Record<PanelId, typeof TermIcon> = {
   education: GraduationCap,
   about: Sparkles,
   contact: Mail,
+  figures: Swords,
 };
 
 export default function RoomApp() {
   useEnvironment();
   useRoomSounds();
+  useAutoLamps();
   useTimeTheme();
   const webgl = useStore((s) => s.webgl);
   const panel = useStore((s) => s.panel);
@@ -155,6 +159,7 @@ export default function RoomApp() {
       <AnimatePresence>{panel === "about" && <AboutHUD key="about" />}</AnimatePresence>
       <AnimatePresence>{panel === "contact" && <ContactHUD key="contact" />}</AnimatePresence>
       <AnimatePresence>{panel === "education" && <EducationHUD key="education" />}</AnimatePresence>
+      <AnimatePresence>{panel === "figures" && <FiguresHUD key="figures" />}</AnimatePresence>
       <CommandPalette />
       <ShortcutsDialog />
       <Toast />

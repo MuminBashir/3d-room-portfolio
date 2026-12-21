@@ -21,6 +21,7 @@ type State = {
   intro: boolean; // welcome card visible
   project: string | null; // selected project inside the projects panel
   station: string | null; // selected role inside the experience panel
+  figure: string | null; // figure looked at on the anime shelf
   skill: string | null; // selected technology (skill module)
   rackUnit: string | null; // open drawer in the server rack (skill group id)
   clockFocus: boolean; // zoomed in on the wall clock
@@ -29,6 +30,7 @@ type State = {
   cardPicked: boolean; // business card picked up
   deskLamp: boolean;
   floorLamp: boolean;
+  bedLamp: boolean;
   dragging: boolean; // a 3D drag is in progress (orbit controls pause)
 
   // UI
@@ -59,6 +61,7 @@ export const useStore = create<State>((set, get) => ({
   intro: true,
   project: null,
   station: null,
+  figure: null,
   skill: null,
   rackUnit: null,
   clockFocus: false,
@@ -66,7 +69,8 @@ export const useStore = create<State>((set, get) => ({
   cert: null,
   cardPicked: false,
   deskLamp: true,
-  floorLamp: true,
+  floorLamp: false, // off unless you pull its cord
+  bedLamp: true,
   dragging: false,
 
   paletteOpen: false,
@@ -90,6 +94,7 @@ export const useStore = create<State>((set, get) => ({
     if (s.panel === "skills" && s.rackUnit) return set({ rackUnit: null, skill: null }), true;
     if (s.panel === "education" && s.cert) return set({ cert: null }), true;
     if (s.panel === "contact" && s.cardPicked) return set({ cardPicked: false }), true;
+    if (s.panel === "figures" && s.figure) return set({ figure: null }), true;
     if (s.clockFocus) return set({ clockFocus: false }), true;
     if (s.panel) return set({ panel: null }), true;
     if (s.intro) return set({ intro: false }), true;

@@ -11,7 +11,7 @@ import Interactive from "./Interactive";
 import { drawCover, fontVar, getImage, roundRect, useCanvasTexture, wrapText, type Draw } from "./textures";
 
 /** Table centre in world space — the camera rig frames open folders from this. */
-export const TABLE = { x: 0.85, z: -0.45, top: 0.48 };
+export const TABLE = { x: 0.85, z: -0.45, top: 0.48, scale: 1.2 };
 
 const FOLDER_COLORS = ["#c9a25e", "#5f8fb8", "#5d9b7a"];
 const FW = 0.46; // folder width (m)
@@ -63,9 +63,9 @@ function usePageHits() {
 export default function ProjectsDesk() {
   const hovered = useStore((s) => s.hovered === "projects");
   return (
-    <Interactive id="projects" position={[TABLE.x, 0, TABLE.z]} labelAt={[0, 1.15, 0]} lift={0.05}>
+    <Interactive id="projects" position={[TABLE.x, 0, TABLE.z]} scale={TABLE.scale} labelAt={[0, 1.0, 0]} lift={0.05}>
       <RoundedBox args={[1.7, 0.06, 1.0]} radius={0.02} position={[0, 0.45, 0]} castShadow receiveShadow>
-        <meshStandardMaterial color="#232a30" roughness={0.35} metalness={0.4} />
+        <meshStandardMaterial color="#f1ede7" roughness={0.45} />
         {hovered && <Edges color={C.amber} />}
       </RoundedBox>
       {[
@@ -76,7 +76,7 @@ export default function ProjectsDesk() {
       ].map(([x, z], k) => (
         <mesh key={k} position={[x, 0.21, z]} castShadow>
           <boxGeometry args={[0.05, 0.42, 0.05]} />
-          <meshStandardMaterial color="#1a1f24" metalness={0.7} />
+          <meshStandardMaterial color="#a8724a" roughness={0.6} />
         </mesh>
       ))}
       <mesh position={[0, 0.418, 0.5]}>

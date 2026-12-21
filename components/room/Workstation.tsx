@@ -7,52 +7,40 @@ import { useStore } from "@/lib/store";
 import Interactive from "./Interactive";
 import { Keyboard3D, Monitor } from "./Computer";
 import { CoffeeCup, Mouse } from "./DeskItems";
-import BusinessCard from "./BusinessCard";
+import ContactPhone from "./ContactPhone";
+import { DeskMat, GamingChair, IkeaDesk, Laptop, LaptopStand, MonitorLightBar, MonitorRiser, RoundRug, Saucer, SmallPlant, Speaker } from "./DeskSetup";
 
-const DESK = { x: -1.25, y: 0.78, z: -3.4, w: 2.8, d: 1.0 };
+export const DESK = { x: -1.25, y: 0.78, z: -3.4, w: 2.8, d: 1.0 };
+const TOP = DESK.y + 0.025; // desk surface
 
 export default function Workstation() {
   return (
     <group>
-      <Desk />
-      <Chair />
+      <IkeaDesk {...DESK} />
+      <RoundRug position={[DESK.x + 0.3, 0.008, -2.5]} radius={0.85} />
+      {/* pulled out and turned, as if someone just stood up */}
+      <GamingChair position={[DESK.x + 0.55, 0, -2.4]} rotY={0.75} />
       <DeskLamp />
-      <CoffeeCup position={[-0.25, DESK.y + 0.03, -3.12]} />
+      <MonitorRiser position={[DESK.x, TOP, -3.62]} w={1.0} />
+      <Speaker position={[DESK.x - 0.74, TOP, -3.6]} rotY={0.25} />
+      <Speaker position={[DESK.x + 0.74, TOP, -3.6]} rotY={-0.25} />
+      <MonitorLightBar position={[DESK.x, 1.735, -3.6]} />
+      <DeskMat position={[DESK.x + 0.1, TOP, -3.12]} size={[1.15, 0.42]} />
+      <Saucer position={[-0.38, TOP, -3.08]} />
+      <CoffeeCup position={[-0.38, TOP + 0.01, -3.08]} />
+      <LaptopStand position={[-0.1, TOP, -3.5]} rotY={-0.42}>
+        <Laptop scale={1.25} />
+      </LaptopStand>
+      <SmallPlant position={[DESK.x + 0.44, TOP + 0.1, -3.55]} kind="succulent" scale={0.8} />
       <Interactive id="terminal" labelAt={[DESK.x + 0.95, 1.5, -3.6]}>
         <Monitor deskY={DESK.y} />
         <Keyboard3D deskY={DESK.y} />
-        <Mouse position={[-0.7, DESK.y + 0.03, -3.1]} />
+        <Mouse position={[-0.76, TOP + 0.004, -3.11]} />
         <Tower />
       </Interactive>
-      <Interactive id="contact" labelAt={[-2.2, 1.3, -3.05]} lift={0.03}>
-        <DeskPhone />
-        <BusinessCard phone={{ position: [-2.05, DESK.y + 0.03, -3.05], rotY: 0.35 }} />
+      <Interactive id="contact" labelAt={[-2.2, 1.15, -3.1]} lift={0.02}>
+        <ContactPhone position={[-2.2, TOP, -3.12]} rotY={0.35} />
       </Interactive>
-    </group>
-  );
-}
-
-function Desk() {
-  return (
-    <group>
-      <RoundedBox args={[DESK.w, 0.06, DESK.d]} radius={0.02} position={[DESK.x, DESK.y, DESK.z]} castShadow receiveShadow>
-        <meshStandardMaterial color="#2a2f33" roughness={0.55} metalness={0.2} />
-      </RoundedBox>
-      {/* front edge LED */}
-      <mesh position={[DESK.x, DESK.y - 0.02, DESK.z + DESK.d / 2 + 0.002]}>
-        <boxGeometry args={[DESK.w - 0.1, 0.008, 0.004]} />
-        <meshBasicMaterial color={C.mint} toneMapped={false} />
-      </mesh>
-      {[-1, 1].map((s) => (
-        <mesh key={s} position={[DESK.x + s * (DESK.w / 2 - 0.08), DESK.y / 2, DESK.z]} castShadow>
-          <boxGeometry args={[0.06, DESK.y - 0.03, DESK.d - 0.1]} />
-          <meshStandardMaterial color="#1d2328" metalness={0.6} roughness={0.35} />
-        </mesh>
-      ))}
-      <mesh position={[DESK.x, DESK.y - 0.25, DESK.z - DESK.d / 2 + 0.06]}>
-        <boxGeometry args={[DESK.w - 0.22, 0.4, 0.03]} />
-        <meshStandardMaterial color="#1d2328" />
-      </mesh>
     </group>
   );
 }
@@ -85,34 +73,6 @@ function Tower() {
   );
 }
 
-function Chair() {
-  return (
-    <group position={[DESK.x, 0, -2.5]} rotation={[0, 0.25, 0]}>
-      {/* base star */}
-      {Array.from({ length: 5 }).map((_, i) => (
-        <mesh key={i} position={[Math.cos((i / 5) * Math.PI * 2) * 0.2, 0.06, Math.sin((i / 5) * Math.PI * 2) * 0.2]} rotation={[0, -(i / 5) * Math.PI * 2, 0]}>
-          <boxGeometry args={[0.4, 0.03, 0.04]} />
-          <meshStandardMaterial color="#1b2127" metalness={0.6} />
-        </mesh>
-      ))}
-      <mesh position={[0, 0.28, 0]}>
-        <cylinderGeometry args={[0.03, 0.03, 0.4, 10]} />
-        <meshStandardMaterial color="#3a444d" metalness={0.8} />
-      </mesh>
-      <RoundedBox args={[0.55, 0.09, 0.52]} radius={0.04} position={[0, 0.5, 0]} castShadow>
-        <meshStandardMaterial color="#1e2a26" roughness={0.8} />
-      </RoundedBox>
-      <RoundedBox args={[0.52, 0.66, 0.08]} radius={0.05} position={[0, 0.88, 0.25]} rotation={[0.12, 0, 0]} castShadow>
-        <meshStandardMaterial color="#1e2a26" roughness={0.8} />
-      </RoundedBox>
-      <mesh position={[0, 0.88, 0.295]} rotation={[0.12, 0, 0]}>
-        <boxGeometry args={[0.04, 0.5, 0.005]} />
-        <meshBasicMaterial color={C.signal} toneMapped={false} />
-      </mesh>
-    </group>
-  );
-}
-
 function DeskLamp() {
   const on = useStore((s) => s.deskLamp);
   const lever = useRef<THREE.Mesh>(null);
@@ -125,7 +85,7 @@ function DeskLamp() {
     const s = useStore.getState();
     level.current = THREE.MathUtils.lerp(level.current, s.deskLamp ? 1 : 0, s.reducedMotion ? 1 : damp(12, raw));
     const l = level.current;
-    if (light.current) light.current.intensity = l * 2.2;
+    if (light.current) light.current.intensity = l * 1.3;
     if (glow.current) glow.current.visible = l > 0.05;
     if (bulb.current) bulb.current.color.setRGB(0.25 + l * 0.75, 0.22 + l * 0.6, 0.18 + l * 0.35);
     if (lever.current) lever.current.rotation.x = THREE.MathUtils.lerp(lever.current.rotation.x, s.deskLamp ? -0.45 : 0.45, damp(20, raw));
@@ -178,32 +138,8 @@ function DeskLamp() {
       <group ref={glow}>
         <Glow color={C.amber} scale={0.5} opacity={0.6} position={[0.12, 0.46, 0.21]} />
       </group>
-      <pointLight ref={light} position={[0.12, 0.42, 0.25]} color="#ffc98a" intensity={on ? 2.2 : 0} distance={2.2} />
+      <pointLight ref={light} position={[0.12, 0.42, 0.25]} color="#ffc98a" intensity={on ? 1.3 : 0} distance={2.0} />
     </group>
   );
 }
 
-function DeskPhone() {
-  return (
-    <group position={[-2.05, DESK.y + 0.03, -3.05]} rotation={[0, 0.35, 0]}>
-      {/* phone base */}
-      <RoundedBox args={[0.3, 0.07, 0.22]} radius={0.025} position={[0, 0.035, 0]} castShadow>
-        <meshStandardMaterial color="#1b2329" roughness={0.45} metalness={0.3} />
-      </RoundedBox>
-      {/* handset */}
-      <RoundedBox args={[0.3, 0.05, 0.07]} radius={0.025} position={[0, 0.1, -0.05]} castShadow>
-        <meshStandardMaterial color="#232d35" roughness={0.45} />
-      </RoundedBox>
-      {/* keypad glow */}
-      <mesh position={[0, 0.071, 0.05]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[0.16, 0.08]} />
-        <meshBasicMaterial color={C.signal} transparent opacity={0.55} toneMapped={false} />
-      </mesh>
-      {/* card stand */}
-      <mesh position={[0.3, 0.01, 0.06]}>
-        <boxGeometry args={[0.2, 0.02, 0.06]} />
-        <meshStandardMaterial color="#20272e" />
-      </mesh>
-    </group>
-  );
-}

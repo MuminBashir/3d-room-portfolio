@@ -13,7 +13,7 @@ import { useCanvasHits } from "./useCanvasHits";
 
 /* Rack geometry (local to the rack; the rack sits at RACK.pos in the room). */
 export const RACK = {
-  pos: new THREE.Vector3(3.3, 0, -3.35),
+  pos: new THREE.Vector3(2.35, 0, -3.35),
   w: 0.8,
   h: 2.1,
   d: 0.85,

@@ -330,7 +330,7 @@ export const contact = {
 
 /* ---------------- Room objects ---------------- */
 
-export type PanelId = "terminal" | "projects" | "education" | "experience" | "skills" | "contact" | "about";
+export type PanelId = "terminal" | "projects" | "education" | "experience" | "skills" | "contact" | "about" | "figures";
 
 export const roomObjects: { id: PanelId; label: string; object: string; hint: string }[] = [
   { id: "terminal", label: "Terminal", object: "Workstation PC", hint: "Explore with commands" },
@@ -339,5 +339,10 @@ export const roomObjects: { id: PanelId; label: string; object: string; hint: st
   { id: "skills", label: "Skills", object: "Server rack", hint: "Technology stack" },
   { id: "education", label: "Education", object: "Certificate shelves", hint: "Academic foundation" },
   { id: "about", label: "About", object: "Portrait", hint: "Who I am" },
-  { id: "contact", label: "Contact", object: "Desk phone", hint: "Get in touch" },
+  { id: "contact", label: "Contact", object: "Phone", hint: "Get in touch" },
+];
+
+/** Decor you can zoom into: labelled in the room, but kept out of the dock and shortcuts. */
+export const decorObjects: { id: PanelId; label: string; object: string; hint: string }[] = [
+  { id: "figures", label: "Figures", object: "Anime shelf", hint: "Take a closer look" },
 ];

@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { Edges, RoundedBox } from "@react-three/drei";
+import { RoundedBoxGeometry } from "three-stdlib";
 import type { ThreeEvent } from "@react-three/fiber";
 import { useStore } from "@/lib/store";
 import { useTerminal, keyPresses, pressKey } from "@/lib/terminalStore";
@@ -194,16 +195,17 @@ export function Monitor({ deskY }: { deskY: number }) {
 
   return (
     <group position={[-1.25, 0, -3.62]}>
-      <RoundedBox args={[0.34, 0.02, 0.22]} radius={0.01} position={[0, deskY + 0.04, 0.02]} castShadow>
-        <meshStandardMaterial color="#20272e" metalness={0.7} roughness={0.3} />
+      {/* stand on the monitor shelf */}
+      <RoundedBox args={[0.3, 0.012, 0.18]} radius={0.005} position={[0, deskY + 0.133, 0.0]} castShadow>
+        <meshStandardMaterial color="#2a2e34" metalness={0.7} roughness={0.3} />
       </RoundedBox>
-      <mesh position={[0, deskY + 0.26, -0.02]} castShadow>
-        <boxGeometry args={[0.06, 0.42, 0.03]} />
-        <meshStandardMaterial color="#20272e" metalness={0.7} roughness={0.3} />
+      <mesh position={[0, deskY + 0.27, -0.035]} castShadow>
+        <boxGeometry args={[0.06, 0.27, 0.025]} />
+        <meshStandardMaterial color="#2a2e34" metalness={0.7} roughness={0.3} />
       </mesh>
       <group position={[0, 1.36, 0.02]} rotation={[-0.04, 0, 0]}>
-        <RoundedBox args={[1.2, 0.7, 0.045]} radius={0.02} castShadow>
-          <meshStandardMaterial color="#121820" metalness={0.5} roughness={0.35} />
+        <RoundedBox args={[1.2, 0.7, 0.04]} radius={0.012} castShadow>
+          <meshStandardMaterial color="#16191e" metalness={0.5} roughness={0.35} />
           {(hovered || active) && <Edges color={C.signal} />}
         </RoundedBox>
         <mesh
@@ -219,7 +221,7 @@ export function Monitor({ deskY }: { deskY: number }) {
           <planeGeometry args={[1.13, 0.636]} />
           <meshBasicMaterial map={tex} toneMapped={false} />
         </mesh>
-        <pointLight position={[0, 0, 0.5]} color={C.mint} intensity={active ? 2.2 : hovered ? 2 : 1.2} distance={2.2} />
+        <pointLight position={[0, 0, 0.5]} color={C.mint} intensity={active ? 0.9 : hovered ? 0.8 : 0.45} distance={1.6} />
       </group>
     </group>
   );
@@ -243,83 +245,139 @@ export function focusTerminalInput() {
 
 /* ───────────────────────── Keyboard ───────────────────────── */
 
-type KeyDef = { id: string; label: string; w: number; insert?: string };
+/**
+ * A 75% gasket-mount mechanical keyboard (AULA F75 style): function row with a
+ * volume knob, white case, white / ice-blue two-tone keycaps on a dark plate.
+ * `key` is the KeyboardEvent.key it lights up for; `insert` types into the terminal.
+ */
+type KeyDef = { id: string; label: string; w: number; key?: string; insert?: string; gap?: number };
+
+const ch = (c: string, label = c.toUpperCase()): KeyDef => ({ id: c, label, w: 1, key: c, insert: c });
+const mod = (id: string, label: string, w = 1, key = id): KeyDef => ({ id, label, w, key });
 
 const ROWS: KeyDef[][] = [
-  [..."1234567890-".split("").map((c) => ({ id: c, label: c, w: 1, insert: c })), { id: "Backspace", label: "⌫", w: 1.6 }],
-  [{ id: "Tab", label: "tab", w: 1.5 }, ..."qwertyuiop".split("").map((c) => ({ id: c, label: c, w: 1, insert: c })), { id: "/", label: "/", w: 1.1, insert: "/" }],
-  [..."asdfghjkl".split("").map((c) => ({ id: c, label: c, w: 1, insert: c })), { id: "Enter", label: "enter", w: 2.6 }],
-  [{ id: "ArrowUp", label: "↑", w: 1.2 }, ..."zxcvbnm".split("").map((c) => ({ id: c, label: c, w: 1, insert: c })), { id: ".", label: ".", w: 1, insert: "." }, { id: "ArrowDown", label: "↓", w: 1.2 }, { id: "Escape", label: "esc", w: 1.6 }],
-  [{ id: " ", label: "", w: 7, insert: " " }],
+  [
+    mod("Escape", "esc"),
+    ...Array.from({ length: 12 }, (_, i) => ({ ...mod(`F${i + 1}`, `F${i + 1}`), gap: i % 4 === 0 ? 0.25 : 0 })),
+    { ...mod("Delete", "del"), gap: 0.25 },
+  ],
+  [ch("`", "`"), ..."1234567890".split("").map((c) => ch(c, c)), ch("-", "-"), ch("=", "="), mod("Backspace", "⌫", 2), mod("Home", "home")],
+  [mod("Tab", "tab", 1.5), ..."qwertyuiop".split("").map((c) => ch(c)), ch("[", "["), ch("]", "]"), ch("\\", "\\"), mod("PageUp", "pgup")].map((k, i) => (i === 13 ? { ...k, w: 1.5 } : k)),
+  [mod("CapsLock", "caps", 1.75), ..."asdfghjkl".split("").map((c) => ch(c)), ch(";", ";"), ch("'", "'"), mod("Enter", "enter", 2.25), mod("PageDown", "pgdn")],
+  [mod("Shift", "shift", 2.25), ..."zxcvbnm".split("").map((c) => ch(c)), ch(",", ","), ch(".", "."), ch("/", "/"), mod("ShiftR", "shift", 1.75, "Shift"), mod("ArrowUp", "↑"), mod("End", "end")],
+  [
+    mod("Control", "ctrl", 1.25),
+    mod("Meta", "win", 1.25),
+    mod("Alt", "alt", 1.25),
+    { id: " ", label: "", w: 6.25, key: " ", insert: " " },
+    mod("AltR", "alt", 1, "Alt"),
+    mod("Fn", "fn"),
+    mod("ControlR", "ctrl", 1, "Control"),
+    mod("ArrowLeft", "←"),
+    mod("ArrowDown", "↓"),
+    mod("ArrowRight", "→"),
+  ],
 ];
 
-const U = 0.04; // key unit size (m)
-const GAP = 0.006;
+const U = 0.034; // key pitch (m)
+const GAP = 0.004;
+const CAP_H = 0.013;
+
+/** Keycap colourway: white alphas, ice-blue modifiers, blue accents. */
+const CAP = {
+  alpha: { cap: "#f6f6f3", legend: "#26314d" },
+  mod: { cap: "#c4d4ea", legend: "#2b3858" },
+  accent: { cap: "#4f7fd1", legend: "#ffffff" },
+} as const;
+const ACCENT = new Set(["Escape", "Enter", " ", "ArrowUp", "ArrowLeft", "ArrowDown", "ArrowRight"]);
+const capKind = (k: KeyDef): keyof typeof CAP => (ACCENT.has(k.id) ? "accent" : k.insert ? "alpha" : "mod");
+
+const ATLAS = { w: 1280, h: 640, cols: 10, rows: 10 };
 
 export function Keyboard3D({ deskY }: { deskY: number }) {
   const active = useStore((s) => s.panel === "terminal");
   const [hover, setHover] = useState<string | null>(null);
   const keyRefs = useRef<Record<string, THREE.Group | null>>({});
 
-  // legend atlas: one cell per key
   const flat = useMemo(() => ROWS.flat(), []);
-  const atlas = useCanvasTexture(1024, 512, (g, w, h) => {
-    const cols = 8;
-    const cw = w / cols;
-    const ch = h / 8;
-    flat.forEach((k, i) => {
-      const x = (i % cols) * cw;
-      const y = Math.floor(i / cols) * ch;
-      g.fillStyle = "#1f2830";
-      g.fillRect(x, y, cw, ch);
-      g.fillStyle = k.insert || k.id === " " ? "#dfe7ee" : C.signal;
-      g.font = `600 ${k.label.length > 1 ? 26 : 34}px ${fontVar("mono")}`;
-      g.textAlign = "center";
-      g.textBaseline = "middle";
-      g.fillText(k.label, x + cw / 2, y + ch / 2 + 2);
-    });
-  });
+  // legend atlas: one cell per key, painted in that key's cap colour
+  const atlas = useCanvasTexture(
+    ATLAS.w,
+    ATLAS.h,
+    (g, w, h) => {
+      const cw = w / ATLAS.cols;
+      const chh = h / ATLAS.rows;
+      flat.forEach((k, i) => {
+        const x = (i % ATLAS.cols) * cw;
+        const y = Math.floor(i / ATLAS.cols) * chh;
+        const kind = CAP[capKind(k)];
+        g.fillStyle = kind.cap;
+        g.fillRect(x, y, cw, chh);
+        g.fillStyle = kind.legend;
+        g.font = `600 ${k.label.length > 2 ? 17 : 29}px ${fontVar("body")}`;
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        g.fillText(k.label, x + cw / 2, y + chh / 2 + 1);
+      });
+    },
+    [],
+    undefined,
+    true,
+  );
 
-  const keys = useMemo(() => {
+  const { keys, width, depth } = useMemo(() => {
+    const rowW = (row: KeyDef[]) => row.reduce((a, k) => a + (k.w + (k.gap ?? 0)) * U, 0) - GAP;
+    const width = Math.max(...ROWS.map(rowW));
+    const depth = ROWS.length * U - GAP + 0.006; // a little extra space under the function row
     const out: { k: KeyDef; x: number; z: number; w: number; geo: THREE.PlaneGeometry }[] = [];
-    const total = Math.max(...ROWS.map((r) => r.reduce((a, k) => a + k.w * U + GAP, -GAP)));
     ROWS.forEach((row, ri) => {
-      const rowW = row.reduce((a, k) => a + k.w * U + GAP, -GAP);
-      let x = -total / 2 + (total - rowW) / 2;
+      let x = -width / 2;
+      const z = -depth / 2 + U / 2 + ri * U + (ri > 0 ? 0.006 : 0);
       for (const k of row) {
-        const w = k.w * U;
+        x += (k.gap ?? 0) * U;
+        const w = k.w * U - GAP;
         const i = flat.indexOf(k);
-        const geo = new THREE.PlaneGeometry(w * 0.92, U * 0.86);
-        // map this key's top to its atlas cell (keep aspect so long keys aren't stretched)
-        const cols = 8;
-        const u0 = (i % cols) / cols;
-        const v1 = 1 - Math.floor(i / cols) / 8;
-        const cellAspect = (1024 / 8) / (512 / 8); // 2:1 cells
-        const keyAspect = (w * 0.92) / (U * 0.86);
-        const uw = (1 / cols) * Math.min(1, keyAspect / cellAspect);
-        const uc = u0 + 1 / cols / 2;
+        const tw = w * 0.9;
+        const th = (U - GAP) * 0.9;
+        const geo = new THREE.PlaneGeometry(tw, th);
+        const u0 = (i % ATLAS.cols) / ATLAS.cols;
+        const v1 = 1 - Math.floor(i / ATLAS.cols) / ATLAS.rows;
+        const cellAspect = ATLAS.w / ATLAS.cols / (ATLAS.h / ATLAS.rows);
+        const uw = (1 / ATLAS.cols) * Math.min(1, tw / th / cellAspect);
+        const uh = (1 / ATLAS.rows) * Math.min(1, cellAspect / (tw / th));
+        const uc = u0 + 1 / ATLAS.cols / 2;
+        const vc = v1 - 1 / ATLAS.rows / 2;
         const uv = geo.attributes.uv as THREE.BufferAttribute;
-        for (let n = 0; n < uv.count; n++) {
-          uv.setXY(n, uv.getX(n) === 0 ? uc - uw / 2 : uc + uw / 2, uv.getY(n) === 0 ? v1 - 1 / 8 : v1);
-        }
-        out.push({ k, x: x + w / 2, z: (ri - 2) * (U + GAP), w, geo });
+        for (let n = 0; n < uv.count; n++) uv.setXY(n, uv.getX(n) === 0 ? uc - uw / 2 : uc + uw / 2, uv.getY(n) === 0 ? vc - uh / 2 : vc + uh / 2);
+        out.push({ k, x: x + w / 2, z, w, geo });
         x += w + GAP;
       }
     });
-    return out;
+    return { keys: out, width, depth };
   }, [flat]);
 
-  const boxGeo = useMemo(() => new THREE.BoxGeometry(1, 1, 1), []);
-  const keyMat = useMemo(() => new THREE.MeshStandardMaterial({ color: "#1b232a", roughness: 0.5, metalness: 0.2 }), []);
+  const capGeo = useMemo(() => {
+    const m = new Map<number, RoundedBoxGeometry>();
+    for (const { w } of keys) if (!m.has(w)) m.set(w, new RoundedBoxGeometry(w, CAP_H, U - GAP, 2, 0.003));
+    return m;
+  }, [keys]);
+  const capMat = useMemo(
+    () => ({
+      alpha: new THREE.MeshStandardMaterial({ color: CAP.alpha.cap, roughness: 0.6 }),
+      mod: new THREE.MeshStandardMaterial({ color: CAP.mod.cap, roughness: 0.6 }),
+      accent: new THREE.MeshStandardMaterial({ color: CAP.accent.cap, roughness: 0.55 }),
+    }),
+    [],
+  );
 
   useAnim((_, __, raw) => {
     const now = performance.now();
     for (const { k } of keys) {
       const g = keyRefs.current[k.id];
       if (!g) continue;
-      const t = keyPresses.get(k.id);
+      const t = keyPresses.get(k.key ?? k.id) ?? (k.key && k.key.length === 1 ? keyPresses.get(k.key.toUpperCase()) : undefined);
       const down = t !== undefined && now - t < 130;
-      const target = down ? -0.006 : hover === k.id && active ? 0.002 : 0;
+      const target = down ? -0.005 : hover === k.id && active ? 0.0015 : 0;
       g.position.y = THREE.MathUtils.lerp(g.position.y, target, damp(down ? 40 : 14, raw));
     }
   });
@@ -327,35 +385,55 @@ export function Keyboard3D({ deskY }: { deskY: number }) {
   const press = (k: KeyDef) => (e: ThreeEvent<MouseEvent>) => {
     if (!active) return; // first click opens the PC
     e.stopPropagation();
-    pressKey(k.id);
+    pressKey(k.key ?? k.id);
     const t = useTerminal.getState();
     if (k.insert) t.insert(k.insert);
-    else if (k.id === "Backspace") t.backspace();
+    else if (k.id === "Backspace" || k.id === "Delete") t.backspace();
     else if (k.id === "Enter") t.exec();
     else if (k.id === "Tab") t.tab();
     else if (k.id === "ArrowUp") t.historyUp();
     else if (k.id === "ArrowDown") t.historyDown();
+    else if (k.id === "ArrowLeft") t.moveCaret(-1);
+    else if (k.id === "ArrowRight") t.moveCaret(1);
+    else if (k.id === "PageUp") t.scrollBy(10);
+    else if (k.id === "PageDown") t.scrollBy(-10);
     else if (k.id === "Escape") openPanel(null);
     if (k.id !== "Escape") focusTerminalInput();
   };
 
+  const CASE = { w: width + 0.026, d: depth + 0.024, h: 0.03 };
   return (
-    <group position={[-1.25, deskY + 0.045, -3.12]} rotation={[0.06, 0, 0]}>
-      <RoundedBox args={[0.6, 0.022, 0.27]} radius={0.008} castShadow>
-        <meshStandardMaterial color="#10161b" roughness={0.5} metalness={0.4} />
+    <group position={[-1.25, deskY + 0.04, -3.12]} rotation={[0.07, 0, 0]}>
+      {/* white case with a slightly raised rim, dark plate inside */}
+      <RoundedBox args={[CASE.w, CASE.h, CASE.d]} radius={0.007} smoothness={3} position={[0, -0.002, 0]} castShadow receiveShadow>
+        <meshStandardMaterial color="#eef0f2" roughness={0.45} />
       </RoundedBox>
-      <mesh position={[0, -0.006, 0.136]}>
-        <boxGeometry args={[0.58, 0.004, 0.004]} />
-        <meshBasicMaterial color={C.mint} toneMapped={false} />
+      <mesh position={[0, CASE.h / 2 - 0.0015, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[width + 0.004, depth + 0.004]} />
+        <meshStandardMaterial color="#2a2e35" roughness={0.7} />
+      </mesh>
+      {/* volume knob, top right */}
+      <group position={[width / 2 - U * 0.5, CASE.h / 2 + 0.006, -depth / 2 + U / 2]}>
+        <mesh castShadow>
+          <cylinderGeometry args={[0.013, 0.013, 0.014, 32]} />
+          <meshStandardMaterial color="#c9ccd1" roughness={0.3} metalness={0.9} />
+        </mesh>
+        <mesh position={[0, 0.0072, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[0.011, 32]} />
+          <meshStandardMaterial color="#dfe2e6" roughness={0.2} metalness={0.9} />
+        </mesh>
+      </group>
+      {/* soft white underglow along the front edge */}
+      <mesh position={[0, -0.015, CASE.d / 2 - 0.004]}>
+        <boxGeometry args={[CASE.w - 0.03, 0.002, 0.004]} />
+        <meshBasicMaterial color="#cfe1ff" toneMapped={false} />
       </mesh>
       {keys.map(({ k, x, z, w, geo }) => (
-        <group key={k.id} position={[x, 0, z]}>
+        <group key={k.id} position={[x, CASE.h / 2 + CAP_H / 2 - 0.001, z]}>
           <group ref={(g) => { keyRefs.current[k.id] = g; }}>
             <mesh
-              geometry={boxGeo}
-              material={keyMat}
-              scale={[w * 0.92, 0.014, U * 0.86]}
-              position={[0, 0.018, 0]}
+              geometry={capGeo.get(w)}
+              material={capMat[capKind(k)]}
               onClick={press(k)}
               onPointerOver={(e) => {
                 if (!active) return;
@@ -369,13 +447,15 @@ export function Keyboard3D({ deskY }: { deskY: number }) {
               }}
               castShadow
             />
-            <mesh geometry={geo} position={[0, 0.0256, 0]} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}>
+            <mesh geometry={geo} position={[0, CAP_H / 2 + 0.0009, 0]} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}>
               <meshStandardMaterial
                 map={atlas}
+                roughness={0.6}
+                polygonOffset
+                polygonOffsetFactor={-4}
                 emissiveMap={atlas}
                 emissive="#ffffff"
-                emissiveIntensity={active ? (hover === k.id ? 0.55 : 0.28) : 0.12}
-                roughness={0.6}
+                emissiveIntensity={active ? (hover === k.id ? 0.3 : 0.06) : 0.02}
               />
             </mesh>
           </group>

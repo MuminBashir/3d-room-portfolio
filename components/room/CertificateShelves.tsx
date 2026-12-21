@@ -81,7 +81,7 @@ export default function CertificateShelves() {
       {[1.55, 2.4].map((y) => (
         <group key={y}>
           <RoundedBox args={[0.3, 0.05, SHELF.len]} radius={0.01} position={[SHELF.x, y, SHELF.z]} castShadow receiveShadow>
-            <meshStandardMaterial color="#2a2f33" roughness={0.5} metalness={0.3} />
+            <meshStandardMaterial color="#a8724a" roughness={0.6} />
             {hovered && <Edges color={C.signal} />}
           </RoundedBox>
           <mesh position={[SHELF.x + 0.14, y - 0.03, SHELF.z]}>

@@ -1,34 +1,102 @@
 "use client";
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import * as THREE from "three";
-import { RoundedBox } from "@react-three/drei";
 import { C, Glow, useAnim } from "../scenes/common";
 import { fontVar, useCanvasTexture } from "./textures";
 
-/** A tidy wireless mouse on a small pad. */
+/* Ergonomic right-handed mouse (MX Master style). Local -z points at the monitor. */
+const M = { halfW: 0.036, halfL: 0.064, h: 0.04 };
+/** Height of the shell's top at a point along the mouse (zn: -1 front … 1 back), on its centre line. */
+const shellHeight = (zn: number) => Math.sqrt(Math.max(0, 1 - zn * zn)) * M.h * (0.72 + 0.28 * Math.cos((zn - 0.3) * 1.5));
+
+function mouseShell() {
+  const g = new THREE.SphereGeometry(1, 64, 40);
+  const p = g.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i);
+    let y = p.getY(i);
+    const z = p.getZ(i);
+    if (y < 0) y *= 0.06; // flat underside
+    const hump = 0.72 + 0.28 * Math.cos((z - 0.3) * 1.5); // highest toward the palm
+    const tilt = 1 - 0.34 * Math.max(0, x); // slopes down to the right
+    p.setXYZ(i, x * M.halfW * (1 + 0.2 * z), y * M.h * hump * tilt, z * M.halfL);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
+function thumbRest() {
+  const g = new THREE.SphereGeometry(1, 40, 24);
+  const p = g.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < p.count; i++) {
+    let y = p.getY(i);
+    if (y < 0) y *= 0.1;
+    p.setXYZ(i, p.getX(i) * 0.021, y * 0.012, p.getZ(i) * 0.047);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
+/** An ergonomic wireless mouse: sculpted graphite shell, thumb rest, steel scroll wheel, side thumb wheel. */
 export function Mouse({ position }: { position: [number, number, number] }) {
+  const shell = useMemo(() => mouseShell(), []);
+  const thumb = useMemo(() => thumbRest(), []);
+  const graphite = <meshStandardMaterial color="#3b3e44" roughness={0.55} metalness={0.05} />;
+  const dark = <meshStandardMaterial color="#1d1f23" roughness={0.6} />;
+  const steel = <meshStandardMaterial color="#c3c7cc" roughness={0.28} metalness={0.95} />;
+  const wheelZ = -0.028;
+  const wheelTop = shellHeight(wheelZ / M.halfL);
   return (
-    <group position={position} rotation={[0, -0.12, 0]}>
-      {/* pad */}
-      <RoundedBox args={[0.22, 0.004, 0.19]} radius={0.002} position={[0, 0.002, 0]} receiveShadow>
-        <meshStandardMaterial color="#151b21" roughness={0.95} />
-      </RoundedBox>
-      {/* body: a smooth, slightly flattened egg */}
-      <group position={[0, 0.006, 0.005]}>
-        <mesh position={[0, 0.016, 0]} scale={[0.034, 0.02, 0.058]} castShadow>
-          <sphereGeometry args={[1, 32, 24, 0, Math.PI * 2, 0, Math.PI / 2]} />
-          <meshStandardMaterial color="#e9ecef" roughness={0.35} metalness={0.05} />
+    <group position={position} rotation={[0, -0.08, 0]}>
+      <mesh geometry={shell} castShadow receiveShadow>
+        {graphite}
+      </mesh>
+      <mesh geometry={thumb} position={[-0.034, 0, 0.01]} castShadow>
+        {graphite}
+      </mesh>
+      {/* left / right button split and the wheel well */}
+      <mesh position={[0, wheelTop - 0.0015, wheelZ]} rotation={[-0.15, 0, 0]}>
+        <boxGeometry args={[0.013, 0.004, 0.03]} />
+        {dark}
+      </mesh>
+      {[-1, 1].map((s) => (
+        <mesh key={s} position={[s * 0.0068, shellHeight(-0.75) - 0.0012, -0.05]} rotation={[-0.55, 0, 0]}>
+          <boxGeometry args={[0.0012, 0.002, 0.02]} />
+          {dark}
         </mesh>
-        {/* button seam + scroll wheel */}
-        <mesh position={[0, 0.0345, -0.03]} rotation={[-0.35, 0, 0]}>
-          <boxGeometry args={[0.0015, 0.001, 0.04]} />
-          <meshBasicMaterial color="#9aa4ad" />
+      ))}
+      {/* steel scroll wheel */}
+      <mesh position={[0, wheelTop - 0.0025, wheelZ]} rotation={[0, 0, Math.PI / 2]} castShadow>
+        <cylinderGeometry args={[0.0095, 0.0095, 0.0085, 28]} />
+        {steel}
+      </mesh>
+      {/* mode-shift button behind the wheel */}
+      <mesh position={[0, shellHeight(-0.12) + 0.0004, -0.008]} rotation={[-0.08, 0, 0]}>
+        <boxGeometry args={[0.006, 0.002, 0.007]} />
+        {dark}
+      </mesh>
+      {/* thumb wheel and back / forward buttons on the left flank */}
+      <mesh position={[-0.032, 0.02, -0.004]} rotation={[0, 0, 0.25]}>
+        <cylinderGeometry args={[0.0085, 0.0085, 0.005, 24]} />
+        <meshStandardMaterial color="#6b6f76" roughness={0.4} metalness={0.5} />
+      </mesh>
+      {[0.01, 0.024].map((z) => (
+        <mesh key={z} position={[-0.034, 0.018, z]} rotation={[0, 0, 0.3]}>
+          <boxGeometry args={[0.003, 0.006, 0.012]} />
+          <meshStandardMaterial color="#2a2c31" roughness={0.4} />
         </mesh>
-        <mesh position={[0, 0.0352, -0.022]} rotation={[0, 0, Math.PI / 2]}>
-          <cylinderGeometry args={[0.0055, 0.0055, 0.004, 16]} />
-          <meshStandardMaterial color="#2b343c" roughness={0.4} />
+      ))}
+      {/* gesture button on the thumb rest + battery LEDs */}
+      <mesh position={[-0.046, 0.0118, 0.004]} rotation={[0, 0, 0.15]}>
+        <boxGeometry args={[0.008, 0.0015, 0.016]} />
+        {dark}
+      </mesh>
+      {[0, 1, 2].map((i) => (
+        <mesh key={i} position={[-0.046, 0.0095, 0.026 + i * 0.0045]}>
+          <sphereGeometry args={[0.0011, 8, 6]} />
+          <meshBasicMaterial color="#6ee7b7" toneMapped={false} />
         </mesh>
-      </group>
+      ))}
     </group>
   );
 }
@@ -158,6 +226,69 @@ export function CoffeeCup({ position }: { position: [number, number, number] }) 
     }
   });
 
+  const inner = useMemo(() => {
+    const pts = [
+      new THREE.Vector2(0, 0.009),
+      new THREE.Vector2(R_BOT - 0.012, 0.009),
+      new THREE.Vector2(R_BOT - 0.006, 0.014),
+      new THREE.Vector2(R_BOT - 0.0048, 0.024),
+      new THREE.Vector2(R_TOP - 0.0045, H - 0.001),
+    ];
+    return new THREE.LatheGeometry(pts, 72);
+  }, []);
+  const handle = useMemo(() => {
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(R_TOP - 0.003, H * 0.82, 0),
+      new THREE.Vector3(R_TOP + 0.02, H * 0.86, 0),
+      new THREE.Vector3(R_TOP + 0.036, H * 0.62, 0),
+      new THREE.Vector3(R_TOP + 0.03, H * 0.34, 0),
+      new THREE.Vector3(R_TOP + 0.01, H * 0.24, 0),
+      new THREE.Vector3(R_BOT + 0.001, H * 0.26, 0),
+    ]);
+    const g = new THREE.TubeGeometry(curve, 48, 0.0062, 14, false);
+    g.scale(1, 1, 1.35); // flattened, like a real handle
+    return g;
+  }, []);
+  const latte = useCanvasTexture(256, 256, (g, w, h) => {
+    const cx = w / 2;
+    const cy = h / 2;
+    // crema: darker at the rim, golden toward the middle
+    const crema = g.createRadialGradient(cx, cy, 10, cx, cy, w / 2);
+    crema.addColorStop(0, "#b77a45");
+    crema.addColorStop(0.7, "#8a5430");
+    crema.addColorStop(1, "#4a2a17");
+    g.fillStyle = crema;
+    g.fillRect(0, 0, w, h);
+    // milk-foam heart with a soft edge
+    g.save();
+    g.translate(cx, cy + 10);
+    g.shadowColor = "rgba(250,240,225,0.9)";
+    g.shadowBlur = 10;
+    g.fillStyle = "#f6ecdc";
+    g.beginPath();
+    g.moveTo(0, 46);
+    g.bezierCurveTo(-70, 0, -46, -64, 0, -26);
+    g.bezierCurveTo(46, -64, 70, 0, 0, 46);
+    g.fill();
+    g.restore();
+    // the pour line through the heart
+    g.strokeStyle = "rgba(183,122,69,0.8)";
+    g.lineWidth = 3;
+    g.beginPath();
+    g.moveTo(cx, cy - 28);
+    g.lineTo(cx, cy + 62);
+    g.stroke();
+    // a few tiny bubbles at the rim
+    for (let k = 0; k < 40; k++) {
+      const a = Math.random() * Math.PI * 2;
+      const r = w * 0.42 + Math.random() * w * 0.06;
+      g.fillStyle = "rgba(230,200,160,0.5)";
+      g.beginPath();
+      g.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 1.5 + Math.random() * 1.5, 0, Math.PI * 2);
+      g.fill();
+    }
+  });
+
   useAnim(({ clock }, d) => {
     const s = steam.current;
     if (!s) return;
@@ -172,38 +303,33 @@ export function CoffeeCup({ position }: { position: [number, number, number] }) 
 
   return (
     <group position={position}>
-      {/* outer wall with the art (rotated so the art faces the room) */}
-      <mesh position={[0, H / 2, 0]} rotation={[0, Math.PI - 0.85, 0]} castShadow>
-        <cylinderGeometry args={[R_TOP, R_BOT, H, 48, 1, true]} />
-        <meshStandardMaterial map={art} roughness={0.35} />
+      {/* glazed outer wall with the art (rotated so the art faces the room) */}
+      <mesh position={[0, H / 2 + 0.002, 0]} rotation={[0, Math.PI - 0.85, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[R_TOP, R_BOT, H - 0.004, 72, 1, true]} />
+        <meshPhysicalMaterial map={art} roughness={0.22} clearcoat={1} clearcoatRoughness={0.06} />
       </mesh>
-      {/* inner wall + bottom */}
-      <mesh position={[0, H / 2, 0]}>
-        <cylinderGeometry args={[R_TOP - 0.004, R_BOT - 0.004, H, 32, 1, true]} />
-        <meshStandardMaterial color="#efece6" side={THREE.BackSide} roughness={0.4} />
+      {/* inner wall and floor, one smooth turned profile */}
+      <mesh geometry={inner} castShadow>
+        <meshPhysicalMaterial color="#f3efe8" roughness={0.2} clearcoat={1} clearcoatRoughness={0.08} side={THREE.DoubleSide} />
       </mesh>
-      <mesh position={[0, 0.003, 0]}>
-        <cylinderGeometry args={[R_BOT, R_BOT, 0.006, 32]} />
-        <meshStandardMaterial color="#e6e2da" roughness={0.4} />
-      </mesh>
-      {/* rim */}
+      {/* rounded rim */}
       <mesh position={[0, H, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[R_TOP - 0.002, 0.0025, 8, 48]} />
-        <meshStandardMaterial color="#f6f4ef" roughness={0.35} />
+        <torusGeometry args={[R_TOP - 0.0022, 0.0026, 12, 72]} />
+        <meshPhysicalMaterial color="#f6f3ee" roughness={0.2} clearcoat={1} clearcoatRoughness={0.06} />
       </mesh>
-      {/* coffee */}
-      <mesh position={[0, H - 0.014, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[R_TOP - 0.005, 32]} />
-        <meshStandardMaterial color="#3b2416" roughness={0.25} metalness={0.1} />
+      {/* unglazed clay foot ring */}
+      <mesh position={[0, 0.002, 0]} receiveShadow>
+        <cylinderGeometry args={[R_BOT - 0.001, R_BOT - 0.004, 0.004, 48]} />
+        <meshStandardMaterial color="#cfc3b2" roughness={0.95} />
       </mesh>
-      <mesh position={[0.008, H - 0.0135, -0.006]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[0.012, 0.02, 24]} />
-        <meshStandardMaterial color="#8a5a35" roughness={0.4} transparent opacity={0.7} />
+      {/* coffee with latte art, sitting a little below the rim */}
+      <mesh position={[0, H - 0.013, 0]} rotation={[-Math.PI / 2, 0, -0.6]}>
+        <circleGeometry args={[R_TOP - 0.0045, 48]} />
+        <meshPhysicalMaterial map={latte} roughness={0.32} clearcoat={0.4} clearcoatRoughness={0.2} />
       </mesh>
-      {/* handle on the right */}
-      <mesh position={[R_TOP + 0.004, H * 0.52, 0]} rotation={[0, 0, -Math.PI * 0.625]}>
-        <torusGeometry args={[0.024, 0.0065, 12, 24, Math.PI * 1.25]} />
-        <meshStandardMaterial color="#f6f4ef" roughness={0.35} />
+      {/* sculpted D-shaped handle */}
+      <mesh geometry={handle} castShadow>
+        <meshPhysicalMaterial color="#f6f3ee" roughness={0.2} clearcoat={1} clearcoatRoughness={0.06} />
       </mesh>
       {/* a faint wisp of steam */}
       <group ref={steam} position={[0, H, 0]}>

@@ -17,6 +17,7 @@ export default function Interactive({
   labelAt,
   position,
   rotation,
+  scale,
   lift = 0.04,
 }: {
   id: PanelId;
@@ -24,6 +25,7 @@ export default function Interactive({
   labelAt: [number, number, number];
   position?: [number, number, number];
   rotation?: [number, number, number];
+  scale?: number;
   lift?: number;
 }) {
   const g = useRef<THREE.Group>(null);
@@ -57,7 +59,7 @@ export default function Interactive({
   };
 
   return (
-    <group position={position} rotation={rotation}>
+    <group position={position} rotation={rotation} scale={scale}>
       <group
         ref={g}
         onPointerOver={(e) => {
