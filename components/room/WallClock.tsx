@@ -1,11 +1,11 @@
 "use client";
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useThree, type ThreeEvent } from "@react-three/fiber";
 import { useStore } from "@/lib/store";
 import { istHours, shiftClock } from "@/lib/time";
 import { C, setCursor, useAnim } from "../scenes/common";
-import { fontVar, useCanvasTexture } from "./textures";
+import { fontVar, useCanvasTexture, type Draw } from "./textures";
 
 const R = 0.3; // clock radius (m)
 const POS: [number, number, number] = [-1.25, 2.3, -4 + 0.035];
@@ -34,7 +34,7 @@ export default function WallClock() {
     [],
   );
 
-  const face = useCanvasTexture(768, 768, (g, w, h) => {
+  const drawFace: Draw = (g, w, h) => {
     const cx = w / 2;
     const cy = h / 2;
     g.fillStyle = "#eef1ec";
@@ -53,11 +53,19 @@ export default function WallClock() {
       g.lineTo(cx + Math.sin(a) * r1, cy - Math.cos(a) * r1);
       g.stroke();
     }
-    g.fillStyle = "#5b6873";
-    g.font = `600 40px ${fontVar("mono")}`;
+    // 16 · 10 · 23 in Roman numerals, in inscription capitals
+    g.fillStyle = "#4a5661";
+    g.font = `600 30px ${fontVar("sign")}`;
+    (g as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "3px";
     g.textAlign = "center";
-    g.fillText("180801", cx, cy + 150);
-  });
+    g.fillText("XVI·X·XXIII", cx, cy + 172);
+    (g as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "0px";
+  };
+  const face = useCanvasTexture(768, 768, drawFace);
+  // the script face is only used on canvases, so load it explicitly, then repaint
+  useEffect(() => {
+    document.fonts?.load(`600 30px ${fontVar("sign")}`).then(() => face.redraw(drawFace));
+  }, [face]);
 
   // pointer angle around the clock centre, in the clock's own plane
   const angleAt = (ray: THREE.Ray) => {

@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { Edges, RoundedBox } from "@react-three/drei";
 import type { ThreeEvent } from "@react-three/fiber";
@@ -8,7 +8,7 @@ import { useStore } from "@/lib/store";
 import { sfx } from "@/lib/audio";
 import { C, damp, rng, setCursor, useAnim } from "../scenes/common";
 import Interactive from "./Interactive";
-import { fontVar, useCanvasTexture, wrapText } from "./textures";
+import { fontVar, useCanvasTexture, wrapText, type Draw } from "./textures";
 
 /** Board centre in the room; notes are positioned in the board's local space (metres). */
 export const BOARD = { pos: [0.85, 2.05, -4 + 0.04] as [number, number, number], w: 2.14, h: 1.3, surface: 0.028 };
@@ -32,7 +32,7 @@ export default function CareerBoard() {
   const hovered = useStore((s) => s.hovered === "experience");
   const board = useRef<THREE.Group>(null);
 
-  const cork = useCanvasTexture(1400, 850, (g, w, h) => {
+  const drawCork: Draw = (g, w, h) => {
     g.fillStyle = "#6b5339";
     g.fillRect(0, 0, w, h);
     const r = rng(5);
@@ -43,7 +43,20 @@ export default function CareerBoard() {
     g.fillStyle = "rgba(242,244,240,0.92)";
     g.font = `600 44px ${fontVar("display")}`;
     g.fillText("Career", 50, 76);
-  });
+    // 13 · 6 · 24 in Roman numerals, bottom right, in inscription capitals
+    g.font = `600 30px ${fontVar("sign")}`;
+    (g as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "3px";
+    g.textAlign = "right";
+    g.fillStyle = "rgba(242,236,222,0.72)";
+    g.fillText("XIII·VI·XXIV", w - 46, h - 38);
+    (g as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "0px";
+    g.textAlign = "left";
+  };
+  const cork = useCanvasTexture(1400, 850, drawCork);
+  // the inscription face is only used on canvases, so load it explicitly, then repaint
+  useEffect(() => {
+    document.fonts?.load(`600 30px ${fontVar("sign")}`).then(() => cork.redraw(drawCork));
+  }, [cork]);
 
   // put a picked-up note back when the bare cork is clicked
   const onCork = (e: ThreeEvent<MouseEvent>) => {

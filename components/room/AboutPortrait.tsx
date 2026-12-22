@@ -28,7 +28,13 @@ export default function AboutPortrait() {
       g.fillStyle = "#d9dde0";
       g.fillRect(m, m, w - m * 2, h - m * 2);
     }
+    signature(g, w - m, h - 17);
   };
+  // the signature uses the script face, which only loads when asked for
+  useEffect(() => {
+    document.fonts?.load(`600 15px ${fontVar("sign")}`).then(() => texRef.current?.redraw(drawFront));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const front = useCanvasTexture(620, 800, drawFront);
   useEffect(() => {
     texRef.current = front;
@@ -110,4 +116,16 @@ export default function AboutPortrait() {
       </group>
     </Interactive>
   );
+}
+
+/** A small inscription on the mat, bottom right: 18 · 8 · 1 in Roman numerals, in inscription capitals. */
+function signature(g: CanvasRenderingContext2D, right: number, base: number) {
+  g.save();
+  g.font = `600 15px ${fontVar("sign")}`;
+  (g as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "2px";
+  g.textAlign = "right";
+  g.textBaseline = "alphabetic";
+  g.fillStyle = "rgba(45,52,66,0.75)";
+  g.fillText("XVIII·VIII·I", right, base);
+  g.restore();
 }

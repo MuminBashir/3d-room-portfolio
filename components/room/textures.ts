@@ -3,8 +3,8 @@ import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 
 /** Resolve a next/font CSS variable (e.g. --font-space-grotesk) to its real family name. */
-export function fontVar(name: "display" | "body" | "mono" | "neon") {
-  const v = { display: "--font-space-grotesk", body: "--font-inter", mono: "--font-jetbrains", neon: "--font-neon" }[name];
+export function fontVar(name: "display" | "body" | "mono" | "neon" | "sign") {
+  const v = { display: "--font-space-grotesk", body: "--font-inter", mono: "--font-jetbrains", neon: "--font-neon", sign: "--font-sign" }[name];
   if (typeof document === "undefined") return "sans-serif";
   const fam = getComputedStyle(document.documentElement).getPropertyValue(v).trim();
   return fam || (name === "mono" ? "monospace" : "sans-serif");
