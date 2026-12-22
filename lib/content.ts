@@ -8,14 +8,15 @@ export const profile = {
   name: "Mumin Bashir",
   fullName: "Mumin Bashir Baba",
   initials: "MB",
-  role: "Site Reliability Engineer",
-  eyebrow: "SITE RELIABILITY ENGINEER / CLOUD & PLATFORM INFRASTRUCTURE",
+  role: "Cloud and Platform Engineer",
+  eyebrow: "CLOUD & PLATFORM ENGINEER / AWS · GCP · KUBERNETES",
   headline: "Building systems that stay reliable.",
   body:
-    "I work across cloud infrastructure, Kubernetes, automation and observability to make production systems more dependable and easier to operate.",
-  location: "Chennai, India",
+    "I build and run cloud platforms across AWS and GCP — Kubernetes, infrastructure as code, CI/CD and observability — so production systems stay dependable and easy to operate.",
+  location: "Jammu & Kashmir, India",
+  workMode: "Hybrid · mostly remote",
   positioning:
-    "Site Reliability Engineer building reliable cloud infrastructure, automated delivery systems and observable platforms across AWS and GCP.",
+    "Cloud and Platform Engineer building reliable cloud infrastructure, automated delivery systems and observable platforms across AWS and GCP.",
   email: "belikemumin@gmail.com",
   phone: "+91 95965 45300",
   /** Decide whether to publish the phone number publicly. */
@@ -29,9 +30,16 @@ export const profile = {
 
 export const about = {
   copy:
-    "I'm a Site Reliability Engineer with experience across cloud infrastructure, CI/CD, application development and production operations. I work with AWS, GCP, Kubernetes and infrastructure automation, with a focus on reliable platforms, observability and repeatable delivery. I'm particularly interested in Platform Engineering and internal developer platforms.",
+    "Cloud and Platform Engineer with three years of experience designing, automating and operating production infrastructure on AWS and GCP. I run and scale Kubernetes workloads, orchestrate data pipelines with Prefect, and build CI/CD and infrastructure as code with AWS CodeBuild and Terraform. I design GitOps-driven delivery, keep cloud spend efficient through cost-anomaly analysis and optimisation, and share on-call ownership of production systems. Today my focus is platform engineering: building internal developer platforms that make the reliable path the easiest one for engineering teams.",
+  /** Paragraphs for the card on the back of the portrait. */
+  portrait: [
+    "Cloud and Platform Engineer with three years of experience designing, automating and operating production infrastructure on AWS and GCP.",
+    "I run and scale Kubernetes workloads, orchestrate data pipelines with Prefect, and build CI/CD and infrastructure as code with AWS CodeBuild and Terraform.",
+    "I design GitOps-driven delivery, keep cloud spend efficient through cost-anomaly analysis and optimisation, and share on-call ownership of production systems.",
+    "Today my focus is platform engineering: building internal developer platforms that make the reliable path the easiest one for engineering teams.",
+  ],
   terminal: [
-    "Site Reliability Engineer with 3 years of experience across cloud",
+    "Cloud and Platform Engineer with 3 years of experience across cloud",
     "infrastructure, CI/CD, application development and production operations.",
     "Focused on reliable cloud platforms and interested in Platform Engineering.",
   ],
@@ -87,7 +95,7 @@ export const experience: Experience[] = [
     role: "Site Reliability Engineer",
     company: "Aqfer",
     dates: "Aug 2026 – Present",
-    location: "Chennai, India",
+    location: "Jammu & Kashmir, India · Hybrid",
     visual: "cloud",
     summary: "Multi-cloud reliability, Kubernetes workloads, CI/CD standardisation and monitoring.",
     points: [

@@ -41,6 +41,8 @@ export function useRoomSounds() {
       // anime shelf
       if (s.figure !== p.figure && s.panel === "figures") sfx(s.figure ? "module" : "click");
       if (p.panel === "figures" && s.panel !== "figures" && s.figure) useStore.getState().set({ figure: null });
+      // curtains
+      if (s.curtainsClosed !== p.curtainsClosed) sfx(s.curtainsClosed ? "curtainClose" : "curtainOpen");
       // lamps
       if (s.deskLamp !== p.deskLamp || s.floorLamp !== p.floorLamp || s.bedLamp !== p.bedLamp) sfx("switch");
       // portrait flip

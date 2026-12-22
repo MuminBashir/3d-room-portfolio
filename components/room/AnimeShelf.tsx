@@ -34,7 +34,7 @@ export const FIGURES = [
   { id: "zoro", name: "Zoro", tier: 0, x: -0.25, rotY: 0.25 },
   { id: "tanjiro", name: "Tanjiro", tier: 0, x: 0.25, rotY: -0.25 },
   { id: "goku", name: "Goku", tier: 1, x: -0.17, rotY: 0.2 },
-  { id: "jinwoo", name: "Sung Jinwoo", tier: 1, x: 0.17, rotY: -0.2 },
+  { id: "levi", name: "Levi", tier: 1, x: 0.17, rotY: -0.2 },
   { id: "deadpool", name: "Deadpool", tier: 2, x: 0, rotY: 0 },
 ] as const;
 export type FigureId = (typeof FIGURES)[number]["id"];
@@ -95,7 +95,7 @@ export default function AnimeShelf() {
 
       {/* figures */}
       {FIGURES.map((f) => {
-        const Fig = { zoro: Zoro, tanjiro: Tanjiro, goku: Goku, jinwoo: Jinwoo, deadpool: Deadpool }[f.id];
+        const Fig = { zoro: Zoro, tanjiro: Tanjiro, goku: Goku, levi: Levi, deadpool: Deadpool }[f.id];
         return (
           <Turntable key={f.id} id={f.id} position={[f.x, TIERS[f.tier] + 0.025, 0.03]} rotY={f.rotY}>
             <Fig position={[0, 0, 0]} rotY={0} />
@@ -280,92 +280,148 @@ function Katana({ position, rotation, hilt = "#111", sheath = "#111", len = 0.62
 
 /* ───────────────────────── the figures ───────────────────────── */
 
-/** Green-haired swordsman: white shirt, green sash, three swords. */
-function Zoro({ position, rotY }: { position: [number, number, number]; rotY: number }) {
+const gold = () => mat("#d8b04a", 0.25, { metalness: 0.9 });
+const steel = () => mat("#c9ced4", 0.2, { metalness: 0.95 });
+
+/** Open-fronted coat / haori body: a cylinder shell with a gap at the front. */
+function OpenShell({ y, h, r0, r1, gap = 0.9, children }: { y: number; h: number; r0: number; r1: number; gap?: number; children: ReactNode }) {
   return (
-    <Body
-      position={position}
-      rotY={rotY}
-      outfit={{ top: mat("#f4f3ef", 0.6), legs: mat("#1d1e22", 0.6), boots: mat("#141416", 0.4), arms: mat(SKIN, 0.6) }}
-    >
-      <HairCap color="#3f9a4a" front={0.45} />
+    <mesh position={[0, y, 0]} castShadow>
+      <cylinderGeometry args={[r0, r1, h, 32, 1, true, gap / 2, Math.PI * 2 - gap]} />
+      {children}
+    </mesh>
+  );
+}
+
+/** Green-haired swordsman (post-timeskip): dark green coat, red sash, scarred left eye, three swords at the hip. */
+function Zoro({ position, rotY }: { position: [number, number, number]; rotY: number }) {
+  const coat = mat("#2e4a33", 0.6);
+  const hair = "#46a35a";
+  return (
+    <Body position={position} rotY={rotY} outfit={{ top: coat, legs: mat("#1b1c20", 0.6), boots: mat("#121214", 0.4), arms: coat }}>
+      <HairCap color={hair} front={0.42} />
       <Spikes
-        color="#3f9a4a"
-        spikes={[0, 0.6, -0.6, 1.2, -1.2, 2.2, -2.2, 3.14].map((a, i) => ({ a, e: 0.75 + (i % 2) * 0.2, len: 0.07, r: 0.06 }))}
+        color={hair}
+        spikes={Array.from({ length: 14 }, (_, i) => ({ a: (i / 14) * Math.PI * 2 + 0.2, e: 0.55 + (i % 3) * 0.17, len: 0.055 + (i % 2) * 0.02, r: 0.05 }))}
       />
-      {/* sash */}
-      <mesh position={[0, 0.33, 0]}>
-        <cylinderGeometry args={[0.172, 0.172, 0.08, 24]} />
-        {mat("#2f6b3b", 0.7)}
+      {/* coat skirt, open at the front */}
+      <OpenShell y={0.25} h={0.24} r0={0.17} r1={0.21} gap={0.7}>
+        <meshStandardMaterial color="#2e4a33" roughness={0.6} side={THREE.DoubleSide} />
+      </OpenShell>
+      {/* open collar shows a dark undershirt */}
+      <mesh position={[0, 0.5, 0.1]} scale={[0.07, 0.09, 0.02]}>
+        <sphereGeometry args={[1, 12, 10]} />
+        {mat("#1a1c1f", 0.6)}
       </mesh>
-      {/* black bandana on the left arm */}
+      {/* red sash with a knot */}
+      <mesh position={[0, 0.33, 0]}>
+        <cylinderGeometry args={[0.172, 0.172, 0.06, 28]} />
+        {mat("#8f1c22", 0.6)}
+      </mesh>
+      <mesh position={[0.1, 0.3, 0.15]} rotation={[0, 0, 0.3]}>
+        <boxGeometry args={[0.04, 0.09, 0.02]} />
+        {mat("#8f1c22", 0.6)}
+      </mesh>
+      {/* left eye closed under a scar */}
+      <mesh position={[-0.07, 0.785, 0.181]} scale={[0.03, 0.03, 0.012]}>
+        <sphereGeometry args={[1, 12, 10]} />
+        {mat(SKIN, 0.6)}
+      </mesh>
+      <mesh position={[-0.07, 0.785, 0.192]} rotation={[0, 0, 0.12]}>
+        <boxGeometry args={[0.006, 0.1, 0.004]} />
+        {mat("#7a3328", 0.6)}
+      </mesh>
+      <mesh position={[-0.07, 0.778, 0.193]}>
+        <boxGeometry args={[0.03, 0.004, 0.003]} />
+        {mat("#2a1d16", 0.6)}
+      </mesh>
+      {/* black bandana tied on the left arm, three gold earrings */}
       <mesh position={[-0.235, 0.5, 0]} rotation={[0, 0, -0.28]}>
         <cylinderGeometry args={[0.058, 0.058, 0.05, 12]} />
-        {mat("#101012", 0.6)}
+        {mat("#111214", 0.6)}
       </mesh>
-      {/* three earrings */}
       {[0, 1, 2].map((i) => (
-        <mesh key={i} position={[-0.2, 0.75 - i * 0.025, 0.02]}>
-          <sphereGeometry args={[0.01, 8, 8]} />
-          {mat("#e1b84a", 0.2, { metalness: 1 })}
+        <mesh key={i} position={[-0.2, 0.755 - i * 0.022, 0.03]}>
+          <torusGeometry args={[0.009, 0.0025, 6, 12]} />
+          {gold()}
         </mesh>
       ))}
-      {/* three swords on the hip, one held in the mouth */}
-      <Katana position={[-0.2, 0.36, 0.06]} rotation={[0.3, 0, -0.9]} hilt="#f1efe9" sheath="#f1efe9" />
-      <Katana position={[-0.21, 0.36, 0.0]} rotation={[0.25, 0, -1.0]} hilt="#1a1a1a" sheath="#1a1a1a" />
-      <Katana position={[-0.2, 0.36, -0.06]} rotation={[0.2, 0, -1.1]} hilt="#8b1f24" sheath="#8b1f24" />
-      <group position={[0.02, 0.73, 0.2]} rotation={[0, 0.2, Math.PI / 2]}>
-        <mesh position={[0, -0.22, 0]}>
-          <boxGeometry args={[0.025, 0.42, 0.008]} />
-          {mat("#d7dde3", 0.15, { metalness: 1 })}
-        </mesh>
-        <mesh position={[0, 0.03, 0]}>
-          <boxGeometry args={[0.026, 0.1, 0.02]} />
-          {mat("#f1efe9", 0.5)}
-        </mesh>
-      </group>
+      {/* three swords at the left hip: white, red, black */}
+      <Katana position={[-0.19, 0.36, 0.08]} rotation={[0.35, 0, -1.05]} hilt="#f1efe9" sheath="#f1efe9" len={0.6} />
+      <Katana position={[-0.2, 0.36, 0.0]} rotation={[0.25, 0, -1.12]} hilt="#9c1f24" sheath="#2b1a1a" len={0.6} />
+      <Katana position={[-0.19, 0.36, -0.08]} rotation={[0.15, 0, -1.2]} hilt="#141414" sheath="#141414" len={0.6} />
     </Body>
   );
 }
 
-/** Spiky-haired fighter in an orange gi, charging a blue energy ball. */
+/** Saiyan fighter in an orange gi with a blue undershirt, charging a blue energy ball. */
 function Goku({ position, rotY }: { position: [number, number, number]; rotY: number }) {
+  const orange = mat("#f2861e", 0.55);
+  const blue = mat("#1f4fa8", 0.55);
   const spikes = [
-    { a: 0, e: 1.2, len: 0.2 },
-    { a: 0.7, e: 0.9, len: 0.22 },
-    { a: -0.7, e: 0.9, len: 0.22 },
-    { a: 1.5, e: 0.55, len: 0.2 },
-    { a: -1.5, e: 0.55, len: 0.2 },
-    { a: 2.3, e: 0.6, len: 0.22 },
-    { a: -2.3, e: 0.6, len: 0.22 },
-    { a: 3.14, e: 0.7, len: 0.24 },
-    { a: 3.14, e: 0.25, len: 0.2 },
-    { a: 2.6, e: 0.15, len: 0.16 },
-    { a: -2.6, e: 0.15, len: 0.16 },
-    { a: 0.25, e: 0.25, len: 0.11, r: 0.05 },
-    { a: -0.3, e: 0.3, len: 0.1, r: 0.05 },
+    { a: 0, e: 1.25, len: 0.22, r: 0.075 },
+    { a: 0.75, e: 0.95, len: 0.25, r: 0.08 },
+    { a: -0.75, e: 0.95, len: 0.25, r: 0.08 },
+    { a: 1.5, e: 0.6, len: 0.22, r: 0.075 },
+    { a: -1.5, e: 0.6, len: 0.22, r: 0.075 },
+    { a: 2.2, e: 0.65, len: 0.24 },
+    { a: -2.2, e: 0.65, len: 0.24 },
+    { a: 2.8, e: 0.5, len: 0.26 },
+    { a: -2.8, e: 0.5, len: 0.26 },
+    { a: 3.14, e: 0.85, len: 0.26 },
+    { a: 3.14, e: 0.2, len: 0.2 },
+    // fringe over the forehead
+    { a: 0.35, e: 0.35, len: 0.1, r: 0.045 },
+    { a: -0.3, e: 0.4, len: 0.09, r: 0.045 },
+    { a: 0.05, e: 0.28, len: 0.08, r: 0.04 },
   ];
   return (
-    <Body
-      position={position}
-      rotY={rotY}
-      outfit={{ top: mat("#f28a24", 0.6), legs: mat("#f28a24", 0.6), boots: mat("#1f4fa8", 0.45), arms: mat(SKIN, 0.6) }}
-    >
-      <HairCap color="#141416" front={0.4} />
-      <Spikes color="#141416" spikes={spikes} />
-      {/* blue undershirt collar, belt and wristbands */}
-      <mesh position={[0, 0.57, 0.02]}>
-        <cylinderGeometry args={[0.1, 0.12, 0.04, 16]} />
-        {mat("#1f4fa8", 0.6)}
-      </mesh>
-      <mesh position={[0, 0.32, 0]}>
-        <cylinderGeometry args={[0.17, 0.17, 0.05, 24]} />
-        {mat("#1f4fa8", 0.6)}
+    <Body position={position} rotY={rotY} outfit={{ top: orange, legs: orange, boots: blue, arms: mat(SKIN, 0.6) }}>
+      <HairCap color="#121214" front={0.38} />
+      <Spikes color="#121214" spikes={spikes} />
+      {/* blue undershirt: collar and short sleeves */}
+      <mesh position={[0, 0.575, 0.025]}>
+        <cylinderGeometry args={[0.1, 0.125, 0.04, 20]} />
+        {blue}
       </mesh>
       {[-1, 1].map((s) => (
-        <mesh key={s} position={[s * 0.255, 0.35, 0]} rotation={[0, 0, s * 0.28]}>
-          <cylinderGeometry args={[0.057, 0.057, 0.06, 12]} />
-          {mat("#1f4fa8", 0.6)}
+        <mesh key={s} position={[s * 0.205, 0.53, 0]} rotation={[0, 0, s * 0.28]}>
+          <cylinderGeometry args={[0.062, 0.062, 0.07, 14]} />
+          {blue}
+        </mesh>
+      ))}
+      {/* gi crossover and the white chest emblem */}
+      <mesh position={[0.03, 0.46, 0.1]} rotation={[0, 0, -0.6]}>
+        <boxGeometry args={[0.018, 0.2, 0.004]} />
+        {mat("#c96a12", 0.6)}
+      </mesh>
+      <mesh position={[-0.085, 0.49, 0.101]}>
+        <circleGeometry args={[0.035, 20]} />
+        {mat("#f6f3ee", 0.5)}
+      </mesh>
+      <mesh position={[-0.085, 0.49, 0.102]}>
+        <boxGeometry args={[0.03, 0.006, 0.001]} />
+        {mat("#111", 0.5)}
+      </mesh>
+      {/* belt with a knot, wristbands, boot trim */}
+      <mesh position={[0, 0.32, 0]}>
+        <cylinderGeometry args={[0.172, 0.172, 0.05, 24]} />
+        {blue}
+      </mesh>
+      <mesh position={[0.06, 0.29, 0.16]} rotation={[0, 0, 0.4]}>
+        <boxGeometry args={[0.03, 0.07, 0.015]} />
+        {blue}
+      </mesh>
+      {[-1, 1].map((s) => (
+        <mesh key={s} position={[s * 0.258, 0.34, 0]} rotation={[0, 0, s * 0.28]}>
+          <cylinderGeometry args={[0.058, 0.058, 0.06, 12]} />
+          {blue}
+        </mesh>
+      ))}
+      {[-1, 1].map((s) => (
+        <mesh key={s} position={[s * 0.08, 0.115, 0.02]}>
+          <boxGeometry args={[0.125, 0.012, 0.172]} />
+          {mat("#c62b2b", 0.5)}
         </mesh>
       ))}
       {/* energy ball */}
@@ -378,91 +434,187 @@ function Goku({ position, rotY }: { position: [number, number, number]; rotY: nu
   );
 }
 
-/** Demon-slayer swordsman: checkered green-and-black haori, dark red hair, earrings. */
+/** Demon slayer: black uniform under an open green-and-black checked haori, sun earrings, and the wooden box on his back. */
 function Tanjiro({ position, rotY }: { position: [number, number, number]; rotY: number }) {
-  const check = useCanvasTexture(64, 64, (g, w, h) => {
+  const check = useCanvasTexture(128, 128, (g, w, h) => {
     const n = 4;
     for (let y = 0; y < n; y++)
       for (let x = 0; x < n; x++) {
-        g.fillStyle = (x + y) % 2 ? "#141414" : "#2f8f6a";
+        g.fillStyle = (x + y) % 2 ? "#121212" : "#2c8a64";
         g.fillRect((x * w) / n, (y * h) / n, w / n, h / n);
       }
-  }, [], [2, 2]);
-  const haori = <meshStandardMaterial map={check} roughness={0.7} />;
+  }, [], [3, 2]);
+  const haori = <meshStandardMaterial map={check} roughness={0.7} side={THREE.DoubleSide} />;
+  const uniform = mat("#17181c", 0.6);
+  const wood = mat("#b27a45", 0.7);
+  const woodDark = mat("#7b4e2a", 0.7);
   return (
-    <Body position={position} rotY={rotY} outfit={{ top: haori, legs: mat("#17181c", 0.7), boots: mat("#e9e4da", 0.6), arms: haori }} eyes="#7a1f1f">
-      <HairCap color="#4a1a18" front={0.5} />
+    <Body position={position} rotY={rotY} outfit={{ top: uniform, legs: uniform, boots: mat("#ece6da", 0.6), arms: haori }} eyes="#8a2420">
+      <HairCap color="#4a1715" front={0.5} />
       <Spikes
-        color="#5c1f1c"
-        spikes={[0.3, -0.3, 0.9, -0.9, 1.6, -1.6, 2.3, -2.3, 3.14].map((a, i) => ({ a, e: 0.35 + (i % 3) * 0.25, len: 0.12, r: 0.06 }))}
+        color="#5e1d1a"
+        spikes={Array.from({ length: 11 }, (_, i) => ({ a: (i / 11) * Math.PI * 2, e: 0.3 + (i % 3) * 0.22, len: 0.11 + (i % 2) * 0.03, r: 0.06 }))}
       />
-      {/* haori hem flaring over the hips */}
-      <mesh position={[0, 0.3, 0]}>
-        <cylinderGeometry args={[0.17, 0.2, 0.14, 24, 1, true]} />
-        <meshStandardMaterial map={check} roughness={0.7} side={THREE.DoubleSide} />
+      {/* forehead scar */}
+      <mesh position={[-0.05, 0.875, 0.165]} rotation={[-0.5, 0, 0.3]} scale={[0.03, 0.018, 0.008]}>
+        <sphereGeometry args={[1, 10, 8]} />
+        {mat("#8f3a2c", 0.6)}
       </mesh>
-      {/* hanafuda earrings */}
+      {/* open haori over the torso and hips */}
+      <OpenShell y={0.4} h={0.36} r0={0.175} r1={0.205} gap={0.75}>
+        {haori}
+      </OpenShell>
+      {/* white belt */}
+      <mesh position={[0, 0.33, 0]}>
+        <cylinderGeometry args={[0.168, 0.168, 0.045, 24]} />
+        {mat("#efebe3", 0.6)}
+      </mesh>
+      {/* hanafuda earrings: white tiles with a red sun */}
       {[-1, 1].map((s) => (
-        <mesh key={s} position={[s * 0.2, 0.72, 0.02]}>
-          <boxGeometry args={[0.012, 0.06, 0.03]} />
-          {mat("#f4f1ea", 0.4)}
-        </mesh>
+        <group key={s} position={[s * 0.2, 0.72, 0.02]}>
+          <mesh>
+            <boxGeometry args={[0.012, 0.065, 0.032]} />
+            {mat("#f4f1ea", 0.4)}
+          </mesh>
+          <mesh position={[s * 0.007, 0.006, 0]} rotation={[0, (s * Math.PI) / 2, 0]}>
+            <circleGeometry args={[0.011, 16]} />
+            {mat("#c2262a", 0.4)}
+          </mesh>
+        </group>
       ))}
+      {/* the wooden box on his back, with its straps */}
+      <group position={[0, 0.5, -0.2]}>
+        <mesh castShadow>
+          <boxGeometry args={[0.27, 0.36, 0.15]} />
+          {wood}
+        </mesh>
+        {/* frame edges and slats */}
+        {[-1, 1].map((sx) => (
+          <mesh key={sx} position={[sx * 0.135, 0, 0.002]}>
+            <boxGeometry args={[0.018, 0.37, 0.155]} />
+            {woodDark}
+          </mesh>
+        ))}
+        {[-0.09, 0.03, 0.15].map((y) => (
+          <mesh key={y} position={[0, y, -0.077]}>
+            <boxGeometry args={[0.27, 0.012, 0.004]} />
+            {woodDark}
+          </mesh>
+        ))}
+        {/* little roof on top */}
+        <mesh position={[0, 0.195, 0]}>
+          <boxGeometry args={[0.3, 0.03, 0.18]} />
+          {woodDark}
+        </mesh>
+        {/* shoulder straps */}
+        {[-1, 1].map((sx) => (
+          <mesh key={sx} position={[sx * 0.08, 0.02, 0.16]} rotation={[0.08, 0, 0]}>
+            <boxGeometry args={[0.025, 0.3, 0.01]} />
+            {mat("#3a2a1c", 0.7)}
+          </mesh>
+        ))}
+      </group>
       <Katana position={[0.17, 0.38, -0.02]} rotation={[0.2, 0, 1.0]} hilt="#151515" sheath="#151515" />
     </Body>
   );
 }
 
-/** Shadow monarch: black long coat, dark hair, glowing purple eyes and dagger. */
-function Jinwoo({ position, rotY }: { position: [number, number, number]; rotY: number }) {
+/** Survey Corps captain with ODM gear: undercut, white cravat, brown jacket, harness straps, gas tanks, blade boxes and twin blades. */
+function Levi({ position, rotY }: { position: [number, number, number]; rotY: number }) {
+  const jacket = mat("#76573a", 0.65);
+  const strap = mat("#2a221c", 0.6);
   return (
-    <Body
-      position={position}
-      rotY={rotY}
-      outfit={{ top: mat("#16171b", 0.5), legs: mat("#101114", 0.6), boots: mat("#0b0b0d", 0.35), arms: mat("#16171b", 0.5) }}
-      eyes="#b06bff"
-      eyeGlow
-    >
-      <HairCap color="#0e0f12" front={0.62} />
-      <Spikes
-        color="#0e0f12"
-        spikes={[
-          { a: 0.15, e: 0.6, len: 0.09, r: 0.06 },
-          { a: -0.2, e: 0.62, len: 0.09, r: 0.06 },
-          { a: 0.75, e: 0.35, len: 0.08, r: 0.06 },
-          { a: -0.8, e: 0.35, len: 0.08, r: 0.06 },
-          { a: 2.6, e: 0.2, len: 0.1 },
-          { a: -2.6, e: 0.2, len: 0.1 },
-          { a: 3.14, e: 0.1, len: 0.11 },
-        ]}
-      />
-      {/* long coat skirt */}
-      <mesh position={[0, 0.25, 0]}>
-        <cylinderGeometry args={[0.17, 0.22, 0.24, 24, 1, true]} />
-        <meshStandardMaterial color="#16171b" roughness={0.5} side={THREE.DoubleSide} />
-      </mesh>
-      {/* collar */}
-      <mesh position={[0, 0.58, 0]}>
-        <cylinderGeometry args={[0.11, 0.14, 0.06, 16, 1, true]} />
-        <meshStandardMaterial color="#202228" roughness={0.5} side={THREE.DoubleSide} />
-      </mesh>
-      {/* dagger */}
-      <group position={[0.28, 0.3, 0.06]} rotation={[0.3, 0, -0.35]}>
-        <mesh position={[0, -0.1, 0]}>
-          <boxGeometry args={[0.03, 0.18, 0.008]} />
-          <meshBasicMaterial color={[0.9, 0.5, 1.8]} toneMapped={false} />
+    <Body position={position} rotY={rotY} outfit={{ top: mat("#eeece6", 0.6), legs: mat("#eceae4", 0.6), boots: mat("#121214", 0.35), arms: jacket }} eyes="#3f4a55">
+      {/* undercut with a centre-parted fringe */}
+      <HairCap color="#111216" front={0.5} />
+      {[-1, 1].map((s) => (
+        <mesh key={s} position={[s * 0.06, 0.88, 0.14]} rotation={[0.4, 0, s * -0.5]} scale={[0.075, 0.03, 0.06]}>
+          <sphereGeometry args={[1, 14, 10]} />
+          {mat("#111216", 0.5)}
         </mesh>
-        <mesh position={[0, 0.03, 0]}>
-          <boxGeometry args={[0.024, 0.07, 0.02]} />
-          {mat("#111", 0.5)}
+      ))}
+      {/* short brown jacket over a white shirt */}
+      <OpenShell y={0.47} h={0.22} r0={0.172} r1={0.176} gap={0.9}>
+        <meshStandardMaterial color="#76573a" roughness={0.65} side={THREE.DoubleSide} />
+      </OpenShell>
+      {/* white cravat */}
+      <mesh position={[0, 0.555, 0.105]} scale={[0.045, 0.05, 0.025]}>
+        <sphereGeometry args={[1, 12, 10]} />
+        {mat("#fbfaf6", 0.5)}
+      </mesh>
+      {/* Wings of Freedom on the back */}
+      {[-1, 1].map((s) => (
+        <mesh key={s} position={[s * 0.022, 0.5, -0.178]} rotation={[0, Math.PI, s * 0.3]}>
+          <circleGeometry args={[0.03, 3]} />
+          {mat(s < 0 ? "#f4f4f0" : "#2a4f9a", 0.5)}
         </mesh>
-      </group>
-      <Glow color="#8a4dff" scale={0.9} opacity={0.35} position={[0, 0.45, -0.15]} />
+      ))}
+      {/* tall boots and harness straps */}
+      {[-1, 1].map((s) => (
+        <mesh key={s} position={[s * 0.08, 0.13, 0]}>
+          <cylinderGeometry args={[0.071, 0.074, 0.15, 14]} />
+          {mat("#121214", 0.35)}
+        </mesh>
+      ))}
+      {[0.27, 0.21].map((y) =>
+        [-1, 1].map((s) => (
+          <mesh key={`${y}${s}`} position={[s * 0.08, y, 0]}>
+            <torusGeometry args={[0.068, 0.006, 6, 18]} />
+            {strap}
+          </mesh>
+        )),
+      )}
+      {[-1, 1].map((s) => (
+        <mesh key={s} position={[s * 0.055, 0.44, 0.102]} rotation={[0, 0, s * 0.18]}>
+          <boxGeometry args={[0.014, 0.24, 0.004]} />
+          {strap}
+        </mesh>
+      ))}
+      <mesh position={[0, 0.33, 0]}>
+        <cylinderGeometry args={[0.17, 0.17, 0.03, 24]} />
+        {strap}
+      </mesh>
+      {/* ODM gear: gas tanks and blade boxes at the hips, the engine at the small of the back */}
+      {[-1, 1].map((s) => (
+        <group key={s} position={[s * 0.215, 0.3, -0.02]}>
+          <mesh position={[0, 0.03, -0.06]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+            <capsuleGeometry args={[0.032, 0.18, 6, 14]} />
+            {steel()}
+          </mesh>
+          <mesh position={[0, -0.05, 0.0]} castShadow>
+            <boxGeometry args={[0.05, 0.08, 0.24]} />
+            {mat("#3a3d42", 0.4, { metalness: 0.6 })}
+          </mesh>
+        </group>
+      ))}
+      <mesh position={[0, 0.33, -0.165]} castShadow>
+        <boxGeometry args={[0.15, 0.08, 0.06]} />
+        {steel()}
+      </mesh>
+      {[-1, 1].map((s) => (
+        <mesh key={s} position={[s * 0.05, 0.33, -0.2]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.025, 0.025, 0.02, 16]} />
+          {mat("#5a5e64", 0.35, { metalness: 0.8 })}
+        </mesh>
+      ))}
+      {/* blades held in a reverse grip, running back along the forearms */}
+      {[-1, 1].map((s) => (
+        <group key={s} position={[s * 0.27, 0.31, 0.02]} rotation={[0.35, 0, 0]}>
+          <mesh>
+            <boxGeometry args={[0.03, 0.05, 0.05]} />
+            {mat("#2a2c30", 0.4, { metalness: 0.5 })}
+          </mesh>
+          <mesh position={[0, 0.0, -0.2]}>
+            <boxGeometry args={[0.006, 0.035, 0.36]} />
+            {steel()}
+          </mesh>
+        </group>
+      ))}
     </Body>
   );
 }
 
-/** Merc with a mouth: red suit with black flanks, mask with big white eyes, two katanas on his back. */
+/** Merc with a mouth: red suit with black flanks, masked white eyes, harness, and two katanas crossed on his back. */
 function Deadpool({ position, rotY }: { position: [number, number, number]; rotY: number }) {
   const red = mat("#9a0f1a", 0.45);
   const black = mat("#141416", 0.5);
@@ -488,14 +640,20 @@ function Deadpool({ position, rotY }: { position: [number, number, number]; rotY
           </mesh>
         </group>
       ))}
-      {/* belt with round buckle and pouches */}
+      {/* X harness across the chest, belt with round buckle and pouches */}
+      {[-1, 1].map((s) => (
+        <mesh key={s} position={[0, 0.45, 0.102]} rotation={[0, 0, s * 0.62]}>
+          <boxGeometry args={[0.018, 0.3, 0.005]} />
+          {black}
+        </mesh>
+      ))}
       <mesh position={[0, 0.32, 0]}>
         <cylinderGeometry args={[0.172, 0.172, 0.045, 24]} />
         {black}
       </mesh>
       <mesh position={[0, 0.32, 0.172]} rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[0.035, 0.035, 0.012, 20]} />
-        <meshStandardMaterial color="#c9a44a" roughness={0.3} metalness={0.8} />
+        {gold()}
       </mesh>
       <mesh position={[0, 0.32, 0.18]} rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[0.022, 0.022, 0.006, 20]} />
@@ -506,20 +664,36 @@ function Deadpool({ position, rotY }: { position: [number, number, number]; rotY
           {black}
         </RoundedBox>
       ))}
-      {/* two katanas crossed on his back, hilts over the shoulders */}
+      {/* two katanas crossed on his back; hilts rise beside the head */}
       {[-1, 1].map((s) => (
-        <group key={s} position={[s * 0.06, 0.48, -0.12]} rotation={[0, 0, s * 0.5]}>
-          <mesh position={[0, -0.05, 0]}>
-            <boxGeometry args={[0.025, 0.42, 0.018]} />
+        <group key={s} position={[s * 0.05, 0.5, -0.14]} rotation={[-0.1, 0, s * -0.68]}>
+          {/* scabbard */}
+          <mesh position={[0, -0.04, 0]} castShadow>
+            <boxGeometry args={[0.03, 0.46, 0.02]} />
             {black}
           </mesh>
-          <mesh position={[0, 0.2, 0]}>
-            <boxGeometry args={[0.022, 0.12, 0.02]} />
-            <meshStandardMaterial color="#2a2a2a" roughness={0.5} />
+          <mesh position={[0, -0.27, 0]}>
+            <boxGeometry args={[0.032, 0.03, 0.022]} />
+            {mat("#3a3a3e", 0.4, { metalness: 0.6 })}
           </mesh>
-          <mesh position={[0, 0.14, 0]}>
-            <cylinderGeometry args={[0.03, 0.03, 0.008, 12]} />
-            <meshStandardMaterial color="#c9a44a" roughness={0.3} metalness={0.8} />
+          {/* guard, wrapped hilt and pommel */}
+          <mesh position={[0, 0.195, 0]}>
+            <cylinderGeometry args={[0.032, 0.032, 0.01, 16]} />
+            {gold()}
+          </mesh>
+          <mesh position={[0, 0.29, 0]} castShadow>
+            <boxGeometry args={[0.026, 0.18, 0.024]} />
+            {mat("#202022", 0.6)}
+          </mesh>
+          {[0.23, 0.26, 0.29, 0.32, 0.35].map((y) => (
+            <mesh key={y} position={[0, y, 0.0125]} rotation={[0, 0, 0.6]}>
+              <boxGeometry args={[0.02, 0.004, 0.001]} />
+              {mat("#8f1c22", 0.6)}
+            </mesh>
+          ))}
+          <mesh position={[0, 0.385, 0]}>
+            <boxGeometry args={[0.03, 0.014, 0.028]} />
+            {gold()}
           </mesh>
         </group>
       ))}

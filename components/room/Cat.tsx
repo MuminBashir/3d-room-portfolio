@@ -15,7 +15,7 @@ import { useCanvasTexture } from "./textures";
  */
 
 type WP = { x: number; y: number; z: number; jump?: boolean }; // jump: this point is reached with a leap
-type Act = "sleep" | "play" | "groom" | "sit";
+type Act = "sleep" | "play" | "groom" | "sit" | "swat";
 type Spot = { path: WP[]; yaw: number };
 
 const HUB: WP = { x: -0.6, y: 0, z: 0.6 }; // open floor every trip passes through
@@ -27,10 +27,17 @@ const SPOTS: Record<string, Spot> = {
   },
   // under the coffee table, near its front corner so it peeks out
   table: { path: [HUB, { x: 0.6, y: 0, z: 0.5 }, { x: 1.3, y: 0, z: -0.12 }], yaw: 2.2 },
+  // in front of the dustbin by the left wall, facing it
+  bin: { path: [HUB, { x: -2.4, y: 0, z: 0.15 }, { x: -3.3, y: 0, z: -0.2 }], yaw: -Math.PI / 2 },
   desk: { path: [HUB, { x: -1.6, y: 0, z: -1.6 }, { x: -1.95, y: 0, z: -2.5 }, { x: -1.93, y: 0.805, z: -3.1, jump: true }], yaw: 0.45 },
 };
 
-const ROUTINE: { spot: keyof typeof SPOTS; acts: [Act, number][] }[] = [
+type Stop = { spot: keyof typeof SPOTS; acts: [Act, number][] };
+/** A detour the cat sometimes takes between stops while the dustbin is standing: swat it over, then admire the mess. */
+const BIN_VISIT: Stop = { spot: "bin", acts: [["swat", 1.6], ["sit", 4]] };
+const BIN_CHANCE = 0.4;
+
+const ROUTINE: Stop[] = [
   { spot: "crib", acts: [["sleep", 40]] },
   { spot: "bed", acts: [["play", 10], ["sleep", 35]] },
   { spot: "table", acts: [["sleep", 30]] },
@@ -71,7 +78,8 @@ export default function Cat() {
   const st = useRef({
     phase: "act" as Phase,
     step: 0, // index into ROUTINE
-    act: 0, // index into that step's acts
+    cur: ROUTINE[0] as Stop, // where it is now (a routine stop or the bin detour)
+    act: 0, // index into that stop's acts
     timer: 25, // the first nap is short so you see it move fairly soon
     path: [] as WP[],
     seg: 0,
@@ -117,21 +125,28 @@ export default function Cat() {
   /** Current activity finished: the next one here, or set off for the next stop. */
   const nextActivity = () => {
     const s = st.current;
-    const step = ROUTINE[s.step];
-    if (s.act + 1 < step.acts.length) {
+    const cur = s.cur;
+    const done = cur.acts[s.act][0];
+    if (done === "swat" && useStore.getState().binUp) useStore.getState().set({ binUp: false }); // over it goes
+    if (s.act + 1 < cur.acts.length) {
       s.act++;
-      s.timer = vary(step.acts[s.act][1]);
+      s.timer = vary(cur.acts[s.act][1]);
       return;
     }
-    const wasAsleep = step.acts[s.act][0] === "sleep";
-    const next = (s.step + 1) % ROUTINE.length;
-    s.path = route(SPOTS[step.spot], SPOTS[ROUTINE[next].spot]);
-    s.step = next;
+    // pick the next stop: now and then a detour to knock the bin over, if it's standing
+    let next: Stop;
+    if (cur !== BIN_VISIT && useStore.getState().binUp && Math.random() < BIN_CHANCE) next = BIN_VISIT;
+    else {
+      s.step = (s.step + 1) % ROUTINE.length;
+      next = ROUTINE[s.step];
+    }
+    s.path = route(SPOTS[cur.spot], SPOTS[next.spot]);
+    s.cur = next;
     s.act = 0;
     s.seg = 0;
     s.segT = 0;
     s.phase = "wake";
-    s.timer = wasAsleep ? 1.4 : 0.3;
+    s.timer = done === "sleep" ? 1.4 : 0.3;
   };
 
   // own clock (not useAnim's 50 ms cap) so the cat keeps real-time pace on slow devices
@@ -141,7 +156,7 @@ export default function Cat() {
     const dt = Math.min(delta, 0.12);
     const d = reduced ? 0 : dt;
     s.t += dt;
-    const step = ROUTINE[s.step];
+    const step = s.cur;
     const act: Act = step.acts[s.act][0];
 
     // ── behaviour ──
@@ -199,8 +214,8 @@ export default function Cat() {
     const walking = (s.phase === "walk" && !s.path[s.seg + 1]?.jump) || spinning;
     const asleep = acting && act === "sleep";
     s.stand = lerp(s.stand, asleep ? 0 : 1, damp(asleep ? 1.8 : 3, dt));
-    s.sit = lerp(s.sit, acting && (act === "sit" || act === "groom") ? 1 : acting && act === "play" ? 0.45 : 0, damp(3, dt));
-    s.play = lerp(s.play, acting && act === "play" && !spinning ? 1 : 0, damp(5, dt));
+    s.sit = lerp(s.sit, acting && (act === "sit" || act === "groom") ? 1 : acting && (act === "play" || act === "swat") ? 0.45 : 0, damp(3, dt));
+    s.play = lerp(s.play, acting && (act === "play" || act === "swat") && !spinning ? 1 : 0, damp(5, dt));
     s.groom = lerp(s.groom, acting && act === "groom" ? 1 : 0, damp(4, dt));
     s.moving = lerp(s.moving, walking ? 1 : 0, damp(8, dt));
     const p = s.stand;

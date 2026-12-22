@@ -30,7 +30,7 @@ export default function AboutHUD() {
           <>
             <h2>{profile.name}</h2>
             <p>
-              {profile.role}, {profile.location}
+              {profile.role}, {profile.location} ({profile.workMode})
             </p>
             <p>{about.copy}</p>
             <p>{profile.email}</p>

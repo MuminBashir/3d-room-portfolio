@@ -1,6 +1,6 @@
 # 3D Room Portfolio — Mumin Bashir
 
-An interactive portfolio for **Mumin Bashir, Site Reliability Engineer**. The whole site is a single 3D room you explore
+An interactive portfolio for **Mumin Bashir, Cloud and Platform Engineer**. The whole site is a single 3D room you explore
 in the browser — every object in it is part of the story.
 
 Built with **Next.js 16**, **React Three Fiber / Three.js**, **drei**, **Tailwind CSS v4**, **Framer Motion** and **Zustand**.

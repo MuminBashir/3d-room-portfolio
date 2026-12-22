@@ -60,11 +60,10 @@ export function toggleTheme() {
   spinTo(useTime.getState().theme === "dark" ? 12 : 21);
 }
 
-/** Keeps the html theme attribute in sync with the clock (and remembers the offset for the visit). */
+/** Keeps the html theme attribute in sync with the clock. Every visit starts at the real time in India. */
 export function useTimeTheme() {
   useEffect(() => {
-    const saved = Number(sessionStorage.getItem(KEY));
-    if (saved) useTime.getState().set({ offset: saved });
+    sessionStorage.removeItem(KEY); // drop any offset left from an earlier visit's dragging / theme switch
     const apply = () => {
       const theme = isDay(istHours()) ? "light" : "dark";
       if (useTime.getState().theme !== theme) useTime.getState().set({ theme });
@@ -73,10 +72,7 @@ export function useTimeTheme() {
     apply();
     const id = setInterval(apply, 250);
     const unsub = useTime.subscribe((s, p) => {
-      if (s.offset !== p.offset) {
-        sessionStorage.setItem(KEY, String(s.offset));
-        apply();
-      }
+      if (s.offset !== p.offset) apply();
     });
     return () => {
       clearInterval(id);

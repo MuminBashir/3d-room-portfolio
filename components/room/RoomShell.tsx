@@ -200,7 +200,7 @@ function Window() {
     if (dayMat.current) dayMat.current.opacity = d;
     if (winLight.current) {
       winLight.current.color.set(d > 0.5 ? "#fff3dc" : "#7f8fd8");
-      winLight.current.intensity = 0.9 + d * 1.6;
+      winLight.current.intensity = (0.9 + d * 1.6) * (useStore.getState().curtainsClosed ? 0.35 : 1);
     }
   });
   const frame = <meshStandardMaterial color="#f3f0ea" roughness={0.45} />;
@@ -261,22 +261,40 @@ function Window() {
 function Curtain({ side, x, top }: { side: number; x: number; top: number }) {
   const W = 0.42;
   const H = 1.72;
+  const SPAN = x * side + (W / 2 - 0.14) + 0.02; // from the curtain's centre to just past the window's middle
+  const mesh = useRef<THREE.Mesh>(null);
+  const band = useRef<THREE.Mesh>(null);
+  const rings = useRef<(THREE.Mesh | null)[]>([]);
+  const t = useRef(0); // 0 tied back … 1 drawn
+
+  /** Tied-back shape is the base; the drawn-across shape is a morph target, so it can glide between them. */
   const geo = useMemo(() => {
-    const g = new THREE.PlaneGeometry(W, H, 48, 40);
+    const g = new THREE.PlaneGeometry(W, H, 64, 40);
+    const closed = g.clone();
     const p = g.attributes.position as THREE.BufferAttribute;
+    const c = closed.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < p.count; i++) {
       const u = p.getX(i) / W + 0.5; // 0 inner edge … 1 outer edge (before mirroring)
       const v = p.getY(i) / H + 0.5; // 0 bottom … 1 top
-      // tie-back at 30% height pulls the fabric toward the outer edge
+      // tied back: the tie-back at 30% height pulls the fabric toward the outer edge
       const tie = Math.exp(-(((v - 0.3) / 0.12) ** 2));
       const gather = 1 - 0.55 * tie - 0.15 * (1 - v) * (v < 0.3 ? 0 : 1);
       const uu = 1 - (1 - u) * gather;
       const folds = Math.sin(u * Math.PI * 9) * (0.022 + 0.02 * tie) + Math.sin(u * Math.PI * 3.3 + v * 2) * 0.008;
       p.setXYZ(i, (uu - 0.5) * W, p.getY(i), folds + 0.02);
+      // drawn: spread across to the middle of the window, soft even folds
+      const cx = W / 2 - (1 - u) * (SPAN + W / 2);
+      const cf = Math.sin(u * Math.PI * 16) * 0.018 + Math.sin(u * Math.PI * 4 + v * 1.5) * 0.006;
+      c.setXYZ(i, cx, p.getY(i), cf + 0.02);
     }
     g.computeVertexNormals();
+    closed.computeVertexNormals();
+    g.morphAttributes.position = [closed.attributes.position];
+    g.morphAttributes.normal = [closed.attributes.normal];
+    closed.dispose();
     return g;
-  }, []);
+  }, [SPAN]);
+
   const weave = useCanvasTexture(128, 128, (g, w, h) => {
     g.fillStyle = "#ffffff";
     g.fillRect(0, 0, w, h);
@@ -285,20 +303,65 @@ function Curtain({ side, x, top }: { side: number; x: number; top: number }) {
       g.fillRect(0, y, w, 1);
     }
   }, [], [6, 12]);
+
+  // the geometry arrives as a prop after the mesh is created, so set up its morph influences now
+  useEffect(() => {
+    mesh.current?.updateMorphTargets();
+  }, [geo]);
+
+  useAnim((_, __, raw) => {
+    const s = useStore.getState();
+    t.current = THREE.MathUtils.lerp(t.current, s.curtainsClosed ? 1 : 0, s.reducedMotion ? 1 : damp(3.2, raw));
+    const k = t.current;
+    const m = mesh.current;
+    if (m?.morphTargetInfluences) m.morphTargetInfluences[0] = k;
+    if (band.current) band.current.scale.setScalar(Math.max(0.001, 1 - k * 1.4));
+    rings.current.forEach((r, i) => {
+      if (!r) return;
+      const open = -W / 2 + 0.03 + (i * (W - 0.06)) / 5;
+      const drawn = W / 2 - 0.03 - ((5 - i) * (SPAN + W / 2 - 0.06)) / 5;
+      r.position.x = THREE.MathUtils.lerp(open, drawn, k);
+    });
+  });
+
+  const toggle = (e: ThreeEvent<MouseEvent>) => {
+    e.stopPropagation();
+    const s = useStore.getState();
+    s.set({ curtainsClosed: !s.curtainsClosed });
+  };
+
   // inner edge of the curtain overlaps the window frame; outer edge hangs beside it
   return (
     <group position={[x + side * (W / 2 - 0.14), top - H / 2, 0.1]} scale={[side < 0 ? -1 : 1, 1, 1]}>
-      <mesh geometry={geo} castShadow receiveShadow>
+      <mesh
+        ref={mesh}
+        geometry={geo}
+        castShadow
+        receiveShadow
+        onClick={toggle}
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          setCursor(true);
+        }}
+        onPointerOut={() => setCursor(false)}
+      >
         <meshStandardMaterial color="#e6d9c3" map={weave} roughness={1} side={THREE.DoubleSide} />
       </mesh>
-      {/* tie-back band */}
-      <mesh position={[W * 0.25, -H / 2 + H * 0.3, 0.035]} rotation={[0, 0, 0.1]}>
+      {/* tie-back band (comes off when the curtain is drawn) */}
+      <mesh ref={band} position={[W * 0.25, -H / 2 + H * 0.3, 0.035]} rotation={[0, 0, 0.1]}>
         <boxGeometry args={[W * 0.5, 0.03, 0.012]} />
         <meshStandardMaterial color="#b6915e" roughness={0.7} />
       </mesh>
       {/* rings on the rod */}
       {Array.from({ length: 6 }).map((_, i) => (
-        <mesh key={i} position={[-W / 2 + 0.03 + (i * (W - 0.06)) / 5, H / 2 + 0.005, 0.02]} rotation={[Math.PI / 2, 0, 0]}>
+        <mesh
+          key={i}
+          ref={(r) => {
+            rings.current[i] = r;
+          }}
+          position={[-W / 2 + 0.03 + (i * (W - 0.06)) / 5, H / 2 + 0.005, 0.02]}
+          rotation={[Math.PI / 2, 0, 0]}
+        >
           <torusGeometry args={[0.016, 0.003, 6, 16]} />
           <meshStandardMaterial color="#2b2b2e" roughness={0.35} metalness={0.7} />
         </mesh>

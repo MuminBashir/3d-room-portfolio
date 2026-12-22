@@ -18,6 +18,7 @@ import SkillsRack from "./SkillsRack";
 import ProjectsDesk from "./ProjectsDesk";
 import { BeanBag, Bed, TallPlant } from "./Furniture";
 import Cat, { CatBed } from "./Cat";
+import Dustbin from "./Dustbin";
 import AnimeShelf from "./AnimeShelf";
 
 /** The whole site: one 3D room block with interactive objects. */
@@ -61,6 +62,7 @@ export default function RoomCanvas() {
         <Bed />
         <CatBed position={[-1.15, 0, 2.6]} />
         <Cat />
+        <Dustbin />
         <BeanBag position={[1.55, 0, 1.4]} rotY={0.8} />
         <AnimeShelf />
         <TallPlant position={[2.55, 0, -0.95]} />

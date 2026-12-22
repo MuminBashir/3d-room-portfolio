@@ -31,6 +31,8 @@ type State = {
   deskLamp: boolean;
   floorLamp: boolean;
   bedLamp: boolean;
+  curtainsClosed: boolean;
+  binUp: boolean; // the dustbin is standing (the cat knocks it over)
   dragging: boolean; // a 3D drag is in progress (orbit controls pause)
 
   // UI
@@ -71,6 +73,8 @@ export const useStore = create<State>((set, get) => ({
   deskLamp: true,
   floorLamp: false, // off unless you pull its cord
   bedLamp: true,
+  curtainsClosed: false,
+  binUp: true,
   dragging: false,
 
   paletteOpen: false,

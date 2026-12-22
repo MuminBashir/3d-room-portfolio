@@ -12,6 +12,14 @@ UI clicks and switches (click, open, module)
   "51 UI sound effects" by Kenney (www.kenney.nl) — https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks
   License: CC0
 
+Dustbin and paper (binFall, binUp, paperIn — layered from these clips)
+  "Metal Impact Sounds" — https://opengameart.org/content/metal-impact-sounds
+  "Various Paper Sound Effects" by Luckius — https://opengameart.org/content/various-paper-sound-effects
+  License: CC0
+
+Curtains (curtainOpen, curtainClose — cloth clips from the Kenney RPG pack above, with metal rings from "Metal Impact Sounds")
+  License: CC0
+
 Background music (../music/calm-piano.mp3)
   "Calm Piano 1 (Vaporware)" — https://opengameart.org/content/calm-piano-1-vaporware
   License: CC0

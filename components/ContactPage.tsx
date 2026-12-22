@@ -80,7 +80,9 @@ export default function ContactPage() {
               </a>
             </Card>
             <Card icon={<MapPin size={18} />} label="Based in">
-              <span>{profile.location}</span>
+              <span>
+                {profile.location} · {profile.workMode}
+              </span>
             </Card>
             <Card icon={<FileText size={18} />} label="Resume">
               <button onClick={openResume} className="flex flex-1 items-center justify-between hover:text-signal">

@@ -56,7 +56,7 @@ export default function WallClock() {
     g.fillStyle = "#5b6873";
     g.font = `600 40px ${fontVar("mono")}`;
     g.textAlign = "center";
-    g.fillText("IST", cx, cy + 150);
+    g.fillText("180801", cx, cy + 150);
   });
 
   // pointer angle around the clock centre, in the clock's own plane

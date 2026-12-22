@@ -2,7 +2,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { Edges, RoundedBox } from "@react-three/drei";
-import { profile } from "@/lib/content";
+import { about, profile } from "@/lib/content";
 import { useStore } from "@/lib/store";
 import { C, damp, useAnim } from "../scenes/common";
 import Interactive from "./Interactive";
@@ -42,28 +42,30 @@ export default function AboutPortrait() {
     // card taped to the back
     const x = 48;
     g.fillStyle = "#f6f3e9";
-    g.fillRect(x - 14, 120, w - (x - 14) * 2, h - 240);
+    g.fillRect(x - 14, 84, w - (x - 14) * 2, h - 116);
     g.fillStyle = "rgba(230,161,90,0.6)";
-    g.fillRect(w / 2 - 60, 100, 120, 36);
+    g.fillRect(w / 2 - 60, 66, 120, 36);
     g.fillStyle = "#0b1118";
-    g.font = `700 52px ${fontVar("display")}`;
-    g.fillText(profile.name, x + 10, 222);
-    g.fillStyle = "#3d4a55";
-    g.font = `500 26px ${fontVar("body")}`;
-    g.fillText(`${profile.role}`, x + 10, 266);
-    g.fillText(profile.location, x + 10, 302);
-    g.fillStyle = "#26313a";
-    g.font = `400 27px ${fontVar("body")}`;
-    const y = wrapText(g, "Reliable cloud platforms on AWS, GCP and Kubernetes — automation, observability and repeatable delivery.", x + 10, 372, w - x * 2 - 20, 36) + 18;
+    g.font = `700 48px ${fontVar("display")}`;
+    g.fillText(profile.name, x + 10, 160);
     g.fillStyle = "#2c6e4e";
-    g.font = `600 22px ${fontVar("mono")}`;
-    g.fillText("NEXT", x + 10, y);
+    g.font = `600 24px ${fontVar("body")}`;
+    g.fillText(profile.role, x + 10, 198);
+    g.fillStyle = "#56636e";
+    g.font = `500 19px ${fontVar("body")}`;
+    g.fillText(profile.location, x + 10, 228);
+    g.fillStyle = "rgba(38,49,58,0.18)";
+    g.fillRect(x + 10, 248, w - x * 2 - 20, 2);
+    g.fillStyle = "#2c6e4e";
+    g.font = `600 18px ${fontVar("mono")}`;
+    g.fillText("ABOUT", x + 10, 282);
     g.fillStyle = "#26313a";
-    g.font = `400 27px ${fontVar("body")}`;
-    wrapText(g, "Platform engineering & internal developer platforms", x + 10, y + 36, w - x * 2 - 20, 36);
+    g.font = `400 17px ${fontVar("body")}`;
+    let y = 314;
+    for (const para of about.portrait) y = wrapText(g, para, x + 10, y, w - x * 2 - 20, 24) + 12;
     g.fillStyle = "#3d4a55";
-    g.font = `500 22px ${fontVar("mono")}`;
-    g.fillText(profile.email, x + 10, h - 150);
+    g.font = `500 19px ${fontVar("mono")}`;
+    g.fillText(profile.email, x + 10, h - 56);
   });
 
   useAnim((_, __, raw) => {

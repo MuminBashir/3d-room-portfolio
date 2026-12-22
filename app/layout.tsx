@@ -8,9 +8,9 @@ const mono = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"] }
 const neon = Pacifico({ variable: "--font-neon", weight: "400", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Mumin Bashir — Site Reliability Engineer",
+  title: "Mumin Bashir — Cloud and Platform Engineer",
   description:
-    "Site Reliability Engineer building reliable cloud infrastructure, automated delivery systems and observable platforms across AWS and GCP. An interactive 3D engineering portfolio.",
+    "Cloud and Platform Engineer building reliable cloud infrastructure, automated delivery systems and observable platforms across AWS and GCP. An interactive 3D engineering portfolio.",
 };
 
 export const viewport: Viewport = {

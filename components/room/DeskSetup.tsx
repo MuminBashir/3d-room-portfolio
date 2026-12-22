@@ -481,8 +481,29 @@ export function Speaker({
   position: [number, number, number];
   rotY?: number;
 }) {
+  const metal = <meshStandardMaterial color="#1c1e22" roughness={0.4} metalness={0.7} />;
+  const STAND = 0.085;
   return (
     <group position={position} rotation={[0, rotY, 0]}>
+      {/* desk stand: base plate, twin posts, a top plate tilted back a little, and a rubber isolation pad */}
+      <RoundedBox args={[0.15, 0.008, 0.17]} radius={0.003} smoothness={2} position={[0, 0.004, 0]} castShadow receiveShadow>
+        {metal}
+      </RoundedBox>
+      {[-1, 1].map((sx) => (
+        <mesh key={sx} position={[sx * 0.05, STAND / 2, -0.02]} castShadow>
+          <cylinderGeometry args={[0.008, 0.008, STAND, 14]} />
+          {metal}
+        </mesh>
+      ))}
+      <group position={[0, STAND, 0]} rotation={[-0.1, 0, 0]}>
+        <RoundedBox args={[0.15, 0.008, 0.17]} radius={0.003} smoothness={2} castShadow receiveShadow>
+          {metal}
+        </RoundedBox>
+        <mesh position={[0, 0.006, 0]}>
+          <boxGeometry args={[0.13, 0.004, 0.15]} />
+          <meshStandardMaterial color="#2a2c30" roughness={1} />
+        </mesh>
+      <group position={[0, 0.008, 0]}>
       <RoundedBox
         args={[0.14, 0.24, 0.17]}
         radius={0.01}
@@ -527,6 +548,8 @@ export function Speaker({
         <circleGeometry args={[0.003, 10]} />
         <meshBasicMaterial color="#6ee7b7" toneMapped={false} />
       </mesh>
+      </group>
+      </group>
     </group>
   );
 }

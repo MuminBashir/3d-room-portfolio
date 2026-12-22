@@ -20,7 +20,12 @@ export type Sfx =
   | "notePick"
   | "notePlace"
   | "click"
-  | "open";
+  | "open"
+  | "binFall"
+  | "binUp"
+  | "paperIn"
+  | "curtainOpen"
+  | "curtainClose";
 
 const FILES: Record<Sfx, string[]> = {
   key: ["key1", "key2", "key3", "key4", "key5", "key6"],
@@ -39,6 +44,11 @@ const FILES: Record<Sfx, string[]> = {
   notePlace: ["notePlace"],
   click: ["click"],
   open: ["open"],
+  binFall: ["binFall"],
+  binUp: ["binUp"],
+  paperIn: ["paperIn"],
+  curtainOpen: ["curtainOpen"],
+  curtainClose: ["curtainClose"],
 };
 
 const VOLUME: Partial<Record<Sfx, number>> = {
@@ -49,6 +59,11 @@ const VOLUME: Partial<Record<Sfx, number>> = {
   module: 0.35,
   drawerOut: 0.45,
   drawerIn: 0.4,
+  binFall: 0.55,
+  binUp: 0.6,
+  paperIn: 0.6,
+  curtainOpen: 0.5,
+  curtainClose: 0.5,
 };
 
 const MUSIC_SRC = "/music/calm-piano.mp3";
